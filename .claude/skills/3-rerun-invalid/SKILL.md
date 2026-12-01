@@ -6,8 +6,8 @@ description: Pipeline step 3 of 6. Redo the runs that step 2 marked invalid for 
 # Step 3: rerun invalid runs, then score again
 
 Runs that failed for infrastructure reasons (timeout, no final result, error result, failed
-turn, non-zero Codex exit) carry `"valid": false` in `score.json` after step 2. They are excluded
-from every report and must be redone. This step reruns exactly those cells and rescores.
+turn, non-zero Codex exit) carry `"valid": false` in `score.json` after step 2. They are left out
+of every report and must be redone. This step reruns exactly those cells and rescores.
 
 ## Preconditions
 
@@ -39,7 +39,7 @@ grep -l '"valid": false' results/runs/*/score.json
 ```
 
 An empty result means nothing to do. Timing-invalid runs (`timing_valid: false`) are not rerun by
-this step; their outcomes are kept and only their timings are excluded.
+this step; their outcomes are kept and only their timings are left out.
 
 ## Verifying
 

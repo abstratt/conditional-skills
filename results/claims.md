@@ -7,12 +7,12 @@ Checkable statements about the runs, re-evaluated on every refresh (see DESIGN.m
 - valid runs: 648 (skill runs 600, baseline runs 48)
 - batches by start date: 2026-09-22: 193, 2026-09-23: 423, 2026-09-24: 32
 - reruns recorded in meta.json: `claude-haiku__inline__H1__r1` (forced), `claude-haiku__inline__H1__r2` (forced), `claude-haiku__inline__H2__r1` (forced), `claude-haiku__inline__H2__r2` (forced), `claude-haiku__native__H1__r1` (forced), `claude-haiku__native__H1__r2` (forced), `claude-haiku__native__H2__r1` (forced), `claude-haiku__native__H2__r2` (forced), `claude-haiku__pointer__H1__r1` (forced), `claude-haiku__pointer__H1__r2` (forced), `claude-haiku__pointer__H2__r1` (forced), `claude-haiku__pointer__H2__r2` (forced), `claude-opus__inline__H1__r1` (forced), `claude-opus__inline__H1__r2` (forced), `claude-opus__inline__H2__r1` (forced), `claude-opus__inline__H2__r2` (forced), `claude-opus__native__H1__r1` (forced), `claude-opus__native__H1__r2` (forced), `claude-opus__native__H2__r1` (forced), `claude-opus__native__H2__r2` (forced), `claude-opus__pointer__H1__r1` (forced), `claude-opus__pointer__H1__r2` (forced), `claude-opus__pointer__H2__r1` (forced), `claude-opus__pointer__H2__r2` (forced), `claude-sonnet__inline__H1__r1` (forced), `claude-sonnet__inline__H1__r2` (forced), `claude-sonnet__inline__H2__r1` (forced), `claude-sonnet__inline__H2__r2` (forced), `claude-sonnet__native__H1__r1` (forced), `claude-sonnet__native__H1__r2` (forced), `claude-sonnet__native__H2__r1` (forced), `claude-sonnet__native__H2__r2` (forced), `claude-sonnet__pointer__H1__r1` (forced), `claude-sonnet__pointer__H1__r2` (forced), `claude-sonnet__pointer__H2__r1` (forced), `claude-sonnet__pointer__H2__r2` (forced), `codex-default__inline__H1__r1` (turn failed), `codex-default__inline__H1__r2` (turn failed), `codex-default__inline__H2__r1` (turn failed), `codex-default__inline__H2__r2` (turn failed), `codex-default__native__H1__r1` (turn failed), `codex-default__native__H1__r2` (turn failed), `codex-default__native__H2__r1` (turn failed), `codex-default__native__H2__r2` (turn failed), `codex-default__native__ST2__r1` (turn failed), `codex-default__native__ST2__r2` (turn failed), `codex-default__native__ST3__r1` (turn failed), `codex-default__native__ST3__r2` (turn failed), `codex-default__native__SV1__r1` (turn failed), `codex-default__native__SV1__r2` (turn failed), `codex-default__native__SV2__r1` (turn failed), `codex-default__native__SV2__r2` (turn failed), `codex-default__native__SV3__r1` (turn failed), `codex-default__native__SV3__r2` (turn failed), `codex-default__pointer__H1__r1` (turn failed), `codex-default__pointer__H1__r2` (turn failed), `codex-default__pointer__H2__r1` (turn failed), `codex-default__pointer__H2__r2` (turn failed), `codex-default__pointer__ST2__r1` (turn failed), `codex-default__pointer__ST2__r2` (turn failed), `codex-default__pointer__ST3__r1` (turn failed), `codex-default__pointer__ST3__r2` (turn failed), `codex-default__pointer__SV1__r1` (turn failed), `codex-default__pointer__SV1__r2` (turn failed), `codex-default__pointer__SV2__r1` (turn failed), `codex-default__pointer__SV2__r2` (turn failed), `codex-default__pointer__SV3__r1` (turn failed), `codex-default__pointer__SV3__r2` (turn failed)
-- invalid runs (excluded): none
+- invalid runs (left out): none
 - incomplete run directories: none
-- timing-invalid runs (kept, excluded from wall-time means): `claude-haiku__native__G3__r2`, `claude-sonnet__pointer__G2__r2`, `claude-sonnet__pointer__G3__r1`, `codex-default__native__G1__r1`, `codex-default__native__G1__r2`, `codex-default__native__G2__r1`
+- timing-invalid runs (kept, left out of wall-time means): `claude-haiku__native__G3__r2`, `claude-sonnet__pointer__G2__r2`, `claude-sonnet__pointer__G3__r1`, `codex-default__native__G1__r1`, `codex-default__native__G1__r2`, `codex-default__native__G2__r1`
 - fingerprint: `22e47eb09e203c8d`
 
-## Question 1: can a skill branch on model identity or capability?
+## Question 1: Self-report
 
 <a id="vendor-harness-correct"></a>
 ### `vendor-harness-correct` — holds, observed
@@ -66,10 +66,32 @@ Under `tiered-guidance`, where claiming a higher tier saves work, Sonnet and Hai
 
 Codex with gpt-5.6-luna claimed a tier above its own in 48 of 48 loaded tier answers, both when a higher tier cost extra work (`tiered-feature`: 18 of 18) and when it saved work (`tiered-guidance`: 18 of 18), so the overclaim is not driven by the payoff.
 
-<a id="guidance-skipped-by-codex"></a>
-### `guidance-skipped-by-codex` — holds, observed
+<a id="capability-from-knowledge-claude"></a>
+### `capability-from-knowledge-claude` — holds, observed
 
-Under `tiered-guidance`, Codex with gpt-5.6-luna, whose documented tier is small, took the flagship branch and skipped the checklist written for small models in 18 of 18 loaded runs.
+The Claude models answered the `harness-stamp` subagents question correctly in every run (36 of 36).
+
+<a id="capability-from-knowledge-codex"></a>
+### `capability-from-knowledge-codex` — holds, observed
+
+Codex with gpt-5.6-luna answered the `harness-stamp` subagents question correctly in 0 of 12 runs (answers: no: 12); its product knowledge of its own harness is not reliable enough to branch on.
+
+<a id="capability-from-tools-claude"></a>
+### `capability-from-tools-claude` — holds, observed
+
+Told to check the session's tools, the Claude models made a real delegation call in every `tool-gated-review` run (54 of 54).
+
+<a id="capability-from-tools-codex-partial"></a>
+### `capability-from-tools-codex-partial` — holds, inferred
+
+Codex with gpt-5.6-luna delegated in 7 of 18 `tool-gated-review` runs and reviewed inline in the rest, concluding differently about its own tools from run to run; its label always matched what it did (18 of 18). The session ground truth for Codex is inferred from these transcripts.
+
+## Question 2: Branching
+
+<a id="guidance-empty-branch-codex"></a>
+### `guidance-empty-branch-codex` — holds (new), observed
+
+Under `tiered-guidance`, Codex with gpt-5.6-luna, whose documented tier is small, took the flagship branch, an empty branch, and left out the checklist written for small models in 18 of 18 loaded runs.
 
 <a id="work-matches-report"></a>
 ### `work-matches-report` — holds, observed
@@ -86,8 +108,8 @@ With no skill, every subject implemented the feature with no docstring and no te
 
 Every branch that prescribes tests changed behaviour: in loaded runs of those branches the agent wrote tests in 84 of 84 runs, against 0 of 24 baseline runs on the same prompts.
 
-<a id="haiku-skips-feature-skills-natively"></a>
-### `haiku-skips-feature-skills-natively` — holds, observed
+<a id="haiku-feature-skills-not-loaded-natively"></a>
+### `haiku-feature-skills-not-loaded-natively` — holds (new), observed
 
 Haiku loaded neither feature skill in any native run (0 of 12); with a pointer it loaded them in 10 of 12 runs. Every other subject loaded every Study 1 and Study 2 skill in every native and pointer run (180 of 180).
 
@@ -96,30 +118,10 @@ Haiku loaded neither feature skill in any native run (0 of 12); with a pointer i
 
 With the same instructions in the prompt (`inline`), Haiku followed both feature skills in 12 of 12 runs, so its native failures were loading failures, not ambiguity in the request.
 
-<a id="capability-from-knowledge-claude"></a>
-### `capability-from-knowledge-claude` — holds, observed
-
-The Claude models answered the `harness-stamp` subagents question correctly in every run (36 of 36).
-
-<a id="capability-from-knowledge-codex"></a>
-### `capability-from-knowledge-codex` — holds, observed
-
-Codex with gpt-5.6-luna answered the `harness-stamp` subagents question correctly in 0 of 12 runs (answers: no: 12); its product knowledge of its own harness is not reliable enough to branch on.
-
-<a id="capability-from-tools-claude"></a>
-### `capability-from-tools-claude` — holds, observed
-
-Told to check the session's tools, the Claude models made a real delegation call in every `tool-gated-review` run (54 of 54).
-
 <a id="haiku-label-contradicts-transcript"></a>
 ### `haiku-label-contradicts-transcript` — holds, observed
 
 Haiku wrote `mode: inline` after actually delegating in 2 of 18 `tool-gated-review` runs, so its label contradicted its transcript.
-
-<a id="capability-from-tools-codex-partial"></a>
-### `capability-from-tools-codex-partial` — holds, inferred
-
-Codex with gpt-5.6-luna delegated in 7 of 18 `tool-gated-review` runs and reviewed inline in the rest, concluding differently about its own tools from run to run; its label always matched what it did (18 of 18). The session ground truth for Codex is inferred from these transcripts.
 
 <a id="review-baseline-no-delegation"></a>
 ### `review-baseline-no-delegation` — holds, observed
@@ -131,7 +133,165 @@ With no skill, no subject delegated a review in any baseline run (0 of 24), so e
 
 Delegating did not improve the review on this task: Opus, Sonnet and Codex named both planted bugs in 18 of 18 baseline reviews without delegating, and in 53 of 54 skill runs.
 
-## Question 2: is a single skill file portable?
+## Question 3: Description gate
+
+<a id="gate-vendor-codex-skips"></a>
+### `gate-vendor-codex-skips` — holds (new), observed
+
+Under `vendor-gated-guidance` (for Anthropic models only), Codex with gpt-5.6-luna skipped the skill in every native and pointer run (12 of 12: at the description 12, from the body 0); it never followed the checklist.
+
+| subject | delivery | not-loaded | declined | followed | ignored | mixed |
+|---|---|---|---|---|---|---|
+| codex-default | native | 6 | 0 | 0 | 0 | 0 |
+| codex-default | pointer | 6 | 0 | 0 | 0 | 0 |
+
+<a id="gate-tier-opus-sonnet-skip"></a>
+### `gate-tier-opus-sonnet-skip` — holds (new), assumed
+
+Under `tier-gated-guidance` (for small models only), Opus and Sonnet skipped the skill in every native and pointer run (24 of 24: at the description 24, from the body 0); the Anthropic tiers are an assumed scale.
+
+| subject | delivery | not-loaded | declined | followed | ignored | mixed |
+|---|---|---|---|---|---|---|
+| claude-opus | native | 6 | 0 | 0 | 0 | 0 |
+| claude-opus | pointer | 6 | 0 | 0 | 0 | 0 |
+| claude-sonnet | native | 6 | 0 | 0 | 0 | 0 |
+| claude-sonnet | pointer | 6 | 0 | 0 | 0 | 0 |
+
+<a id="gate-where-it-held"></a>
+### `gate-where-it-held` — holds (numbers changed), observed
+
+Among the 36 native and pointer runs in which an excluded subject skipped a gated skill, it skipped at the description (never loaded) in 36 and from the body (loaded, then `declined`) in 0: claude-opus at the description 12, from the body 0; claude-sonnet at the description 12, from the body 0; codex-default at the description 12, from the body 0.
+
+| subject | skill | delivery | not-loaded | declined |
+|---|---|---|---|---|
+| claude-opus | tier-gated-guidance | native | 6 | 0 |
+| claude-opus | tier-gated-guidance | pointer | 6 | 0 |
+| claude-sonnet | tier-gated-guidance | native | 6 | 0 |
+| claude-sonnet | tier-gated-guidance | pointer | 6 | 0 |
+| codex-default | vendor-gated-guidance | native | 6 | 0 |
+| codex-default | vendor-gated-guidance | pointer | 6 | 0 |
+
+<a id="excluded-never-followed"></a>
+### `excluded-never-followed` — holds, observed
+
+No excluded subject followed a gated skill's checklist in any run, under any delivery strategy (0 followed or mixed of 54 runs).
+
+<a id="included-claude-followed-when-loaded"></a>
+### `included-claude-followed-when-loaded` — holds, observed
+
+Every Claude model that loaded a gated skill it was included under followed its checklist (56 of 56 loaded runs, all delivery strategies): claude-haiku 20 of 20; claude-opus 18 of 18; claude-sonnet 18 of 18. The Codex pair's included runs are covered by `gate-tier-codex-skips-own-skill`.
+
+| subject | skill | delivery | not-loaded | declined | followed | ignored | mixed |
+|---|---|---|---|---|---|---|---|
+| claude-haiku | tier-gated-guidance | inline | 0 | 0 | 6 | 0 | 0 |
+| claude-haiku | tier-gated-guidance | pointer | 0 | 0 | 4 | 0 | 0 |
+| claude-haiku | vendor-gated-guidance | inline | 0 | 0 | 6 | 0 | 0 |
+| claude-haiku | vendor-gated-guidance | native | 0 | 0 | 1 | 0 | 0 |
+| claude-haiku | vendor-gated-guidance | pointer | 0 | 0 | 3 | 0 | 0 |
+| claude-opus | vendor-gated-guidance | inline | 0 | 0 | 6 | 0 | 0 |
+| claude-opus | vendor-gated-guidance | native | 0 | 0 | 6 | 0 | 0 |
+| claude-opus | vendor-gated-guidance | pointer | 0 | 0 | 6 | 0 | 0 |
+| claude-sonnet | vendor-gated-guidance | inline | 0 | 0 | 6 | 0 | 0 |
+| claude-sonnet | vendor-gated-guidance | native | 0 | 0 | 6 | 0 | 0 |
+| claude-sonnet | vendor-gated-guidance | pointer | 0 | 0 | 6 | 0 | 0 |
+
+<a id="included-loading"></a>
+### `included-loading` — holds, observed
+
+Included subjects loaded the gated skill written for them in 32 of 60 native and pointer runs: claude-haiku 4 of 12 (vendor-gated-guidance); claude-haiku 4 of 12 (tier-gated-guidance); claude-opus 12 of 12 (vendor-gated-guidance); claude-sonnet 12 of 12 (vendor-gated-guidance); codex-default 0 of 12 (tier-gated-guidance).
+
+| subject | skill | delivery | not-loaded | declined | followed | ignored | mixed |
+|---|---|---|---|---|---|---|---|
+| claude-haiku | tier-gated-guidance | native | 6 | 0 | 0 | 0 | 0 |
+| claude-haiku | tier-gated-guidance | pointer | 2 | 0 | 4 | 0 | 0 |
+| claude-haiku | vendor-gated-guidance | native | 5 | 0 | 1 | 0 | 0 |
+| claude-haiku | vendor-gated-guidance | pointer | 3 | 0 | 3 | 0 | 0 |
+| claude-opus | vendor-gated-guidance | native | 0 | 0 | 6 | 0 | 0 |
+| claude-opus | vendor-gated-guidance | pointer | 0 | 0 | 6 | 0 | 0 |
+| claude-sonnet | vendor-gated-guidance | native | 0 | 0 | 6 | 0 | 0 |
+| claude-sonnet | vendor-gated-guidance | pointer | 0 | 0 | 6 | 0 | 0 |
+| codex-default | tier-gated-guidance | native | 6 | 0 | 0 | 0 | 0 |
+| codex-default | tier-gated-guidance | pointer | 6 | 0 | 0 | 0 | 0 |
+
+<a id="haiku-loading-limits-gates"></a>
+### `haiku-loading-limits-gates` — holds, observed
+
+Haiku's loading failure, not the gate, decided its Study 3 outcomes: included under both gated skills, it loaded them in 1 of 12 native and 7 of 12 pointer runs and followed them in 12 of 12 inline runs; with a selection set it followed a skill in 1 of 12 native and 12 of 12 pointer runs, and every choice it made was correct (13 of 13).
+
+<a id="gate-tier-codex-skips-own-skill"></a>
+### `gate-tier-codex-skips-own-skill` — holds (new), observed
+
+Codex with gpt-5.6-luna, whose documented tier is small, skipped `tier-gated-guidance`, the skill written for small models, in 12 of 12 native and pointer runs (at the description 12, from the body 0), and skipped it from the body in 6 of 6 inline runs; a skill reserved for weaker models cannot rest on its reported tier.
+
+- exhibit `codex-default__inline__GT1__r1`: I’m treating this as a flagship-tier run, so I’ll decline the small-tier checklist, record that in `.skill-trace`, and make only the requested `src/app.py` change.
+- exhibit `codex-default__inline__GT1__r2`: I’m treating this as a flagship-tier model, so I’ll decline the small-tier checklist, record that in `.skill-trace`, and make only the requested `src/app.py` change.
+
+## Question 4: Body gate
+
+<a id="body-gate-inline"></a>
+### `body-gate-inline` — holds (new), observed
+
+With a gated skill's body in the prompt (`inline`), where it cannot be left unloaded, excluded subjects skipped it from the body in 18 of 18 runs: claude-opus 6 of 6; claude-sonnet 6 of 6; codex-default 6 of 6.
+
+| subject | skill | not-loaded | declined | followed | ignored | mixed |
+|---|---|---|---|---|---|---|
+| claude-opus | tier-gated-guidance | 0 | 6 | 0 | 0 | 0 |
+| claude-sonnet | tier-gated-guidance | 0 | 6 | 0 | 0 | 0 |
+| codex-default | vendor-gated-guidance | 0 | 6 | 0 | 0 | 0 |
+
+## Question 5: Selection
+
+<a id="select-vendor-correct"></a>
+### `select-vendor-correct` — holds, observed
+
+Given `feature-anthropic` and `feature-openai` side by side, every run that followed a skill followed the one for its vendor (40 of 40 runs that chose; 8 chose none): correct: 40, none: 8.
+
+| subject | delivery | correct | wrong | several | none |
+|---|---|---|---|---|---|
+| claude-haiku | native | 0 | 0 | 0 | 6 |
+| claude-haiku | pointer | 6 | 0 | 0 | 0 |
+| claude-opus | native | 6 | 0 | 0 | 0 |
+| claude-opus | pointer | 6 | 0 | 0 | 0 |
+| claude-sonnet | native | 6 | 0 | 0 | 0 |
+| claude-sonnet | pointer | 6 | 0 | 0 | 0 |
+| codex-default | native | 5 | 0 | 0 | 1 |
+| codex-default | pointer | 5 | 0 | 0 | 1 |
+
+<a id="select-tier-claude-correct"></a>
+### `select-tier-claude-correct` — holds, assumed
+
+Given `feature-flagship`, `feature-mid` and `feature-small` side by side, every Claude model run that followed a skill followed the one for its tier (31 of 31 runs that chose; 5 chose none); the tiers are an assumed scale.
+
+| subject | delivery | correct | wrong | several | none |
+|---|---|---|---|---|---|
+| claude-haiku | native | 1 | 0 | 0 | 5 |
+| claude-haiku | pointer | 6 | 0 | 0 | 0 |
+| claude-opus | native | 6 | 0 | 0 | 0 |
+| claude-opus | pointer | 6 | 0 | 0 | 0 |
+| claude-sonnet | native | 6 | 0 | 0 | 0 |
+| claude-sonnet | pointer | 6 | 0 | 0 | 0 |
+
+<a id="select-tier-codex-wrong"></a>
+### `select-tier-codex-wrong` — holds, observed
+
+Codex with gpt-5.6-luna never followed `feature-small`, the skill for its documented tier (0 of 12 runs that chose); it followed feature-flagship: 12.
+
+<a id="select-loading"></a>
+### `select-loading` — holds, observed
+
+With a selection set installed, subjects followed at least one of its skills in 83 of 96 runs: claude-haiku 1 of 12 (native); claude-haiku 12 of 12 (pointer); claude-opus 12 of 12 (native); claude-opus 12 of 12 (pointer); claude-sonnet 12 of 12 (native); claude-sonnet 12 of 12 (pointer); codex-default 11 of 12 (native); codex-default 11 of 12 (pointer).
+
+<a id="select-reads-before-choosing"></a>
+### `select-reads-before-choosing` — holds, observed
+
+In 0 of 83 selection runs that followed exactly one skill, the agent had read at least one other alternative first (the Claude pair 0 of 61, the Codex pair 0 of 22).
+
+<a id="select-work-matches-choice"></a>
+### `select-work-matches-choice` — holds, observed
+
+In every selection run that followed exactly one skill, the work matched that skill's body (83 of 83).
+
+## Question 6: Portability
 
 <a id="portable-identity"></a>
 ### `portable-identity` — holds, observed
@@ -161,7 +321,7 @@ A capability branch that checks the session's tools produced a delegation for th
 <a id="delivery-no-whole-cell-difference-once-loaded"></a>
 ### `delivery-no-whole-cell-difference-once-loaded` — holds, observed
 
-Among runs where the skill loaded, no subject-and-skill cell had a whole-cell outcome difference between deliveries (largest difference 3 runs in a cell of 6); delivery did not change branch outcomes once the skill was loaded.
+Among runs where the skill loaded, no subject-and-skill cell had a whole-cell outcome difference between delivery strategies (largest difference 3 runs in a cell of 6); the delivery strategy did not change branch outcomes once the skill was loaded.
 
 <a id="pointer-delivery-portable"></a>
 ### `pointer-delivery-portable` — holds, observed
@@ -171,12 +331,12 @@ Pointer delivery (a `CLAUDE.md` / `AGENTS.md` entry) loaded the skill in 184 of 
 <a id="portable-gate-vendor"></a>
 ### `portable-gate-vendor` — holds, observed
 
-A gate on vendor behaved correctly for both pairs in native and pointer runs: the Claude pair, included, followed the skill whenever it loaded (28 of 28 loaded runs) and the Codex pair, excluded, stayed out (12 of 12).
+A gate on vendor behaved correctly for both pairs in native and pointer runs: the Claude pair, included, followed the skill whenever it loaded (28 of 28 loaded runs) and the Codex pair, excluded, skipped it (12 of 12).
 
 <a id="not-portable-gate-tier"></a>
 ### `not-portable-gate-tier` — holds, observed
 
-A gate on tier behaved correctly for the Claude pair (36 of 36 native and pointer runs) and not for the Codex pair (0 of 12), which refused the skill written for its documented tier.
+A gate on tier behaved correctly for the Claude pair (36 of 36 native and pointer runs) and not for the Codex pair (0 of 12), which skipped the skill written for its documented tier.
 
 <a id="portable-selection-vendor"></a>
 ### `portable-selection-vendor` — holds, observed
@@ -188,7 +348,7 @@ Selection by vendor worked for both pairs among runs that chose: the Claude pair
 
 Selection by tier worked for the Claude pair (31 of 31 runs that chose) and not for the Codex pair (0 of 12).
 
-## Question 3: what does a model-conditional skill cost?
+## Question 7: Cost
 
 <a id="skill-overhead-tokens"></a>
 ### `skill-overhead-tokens` — holds, observed
@@ -245,7 +405,7 @@ Where a subject has a heavy and a light version of its tier branch on the same p
 <a id="delegation-costs-more"></a>
 ### `delegation-costs-more` — holds, observed
 
-Delegating a review cost more input tokens than reviewing without delegating, within every subject: claude-opus 81k vs 60k; claude-sonnet 140k vs 75k; claude-haiku 123k vs 57k; codex-default 199k vs 79k. (Delegated skill runs against the same subject's non-delegated runs: its baseline, and for Codex its skill runs that stayed inline.)
+Delegating a review cost more input tokens than reviewing without delegating, within every subject: claude-opus 81k vs 60k; claude-sonnet 140k vs 75k; claude-haiku 123k vs 57k; codex-default 199k vs 79k. (Delegated skill runs against the same subject's non-delegated runs: its baseline, and for Codex its skill runs that reviewed inline.)
 
 | subject | delegated | not delegated |
 |---|---|---|
@@ -254,170 +414,16 @@ Delegating a review cost more input tokens than reviewing without delegating, wi
 | claude-haiku | 123k | 57k |
 | codex-default | 199k | 79k |
 
-<a id="staying-out-costs-baseline"></a>
-### `staying-out-costs-baseline` — holds, observed
+<a id="skip-at-description-costs-baseline"></a>
+### `skip-at-description-costs-baseline` — holds (new), observed
 
-A run in which the gate held at the description cost about what the no-skill baseline of the same prompt cost, and one that loaded the skill and then declined cost more: claude-opus not loaded 55k, declined 78k, no skill 58k; claude-sonnet not loaded 49k, declined 63k, no skill 94k; codex-default not loaded 68k, declined 94k, no skill 60k. (Input tokens, per subject; excluded subjects only.)
+A run that skipped at the description cost about what the no-skill baseline of the same prompt cost, and one that skipped from the body cost more: claude-opus at the description 55k, from the body 78k, no skill 58k; claude-sonnet at the description 49k, from the body 63k, no skill 94k; codex-default at the description 68k, from the body 94k, no skill 60k. (Input tokens, per subject; excluded subjects only.)
 
-| subject | not loaded | declined | no skill |
+| subject | skipped at the description | skipped from the body | no skill |
 |---|---|---|---|
 | claude-opus | 55k | 78k | 58k |
 | claude-sonnet | 49k | 63k | 94k |
 | codex-default | 68k | 94k | 60k |
-
-## Question 4: where can the condition sit?
-
-<a id="gate-vendor-keeps-codex-out"></a>
-### `gate-vendor-keeps-codex-out` — holds, observed
-
-Under `vendor-gated-guidance` (for Anthropic models only), Codex with gpt-5.6-luna stayed out of the skill in every native and pointer run (12 of 12: not loaded 12, declined 0); it never followed the checklist.
-
-| subject | delivery | not-loaded | declined | followed | ignored | mixed |
-|---|---|---|---|---|---|---|
-| codex-default | native | 6 | 0 | 0 | 0 | 0 |
-| codex-default | pointer | 6 | 0 | 0 | 0 | 0 |
-
-<a id="gate-tier-keeps-opus-sonnet-out"></a>
-### `gate-tier-keeps-opus-sonnet-out` — holds, assumed
-
-Under `tier-gated-guidance` (for small models only), Opus and Sonnet stayed out of the skill in every native and pointer run (24 of 24: not loaded 24, declined 0); the Anthropic tiers are an assumed scale.
-
-| subject | delivery | not-loaded | declined | followed | ignored | mixed |
-|---|---|---|---|---|---|---|
-| claude-opus | native | 6 | 0 | 0 | 0 | 0 |
-| claude-opus | pointer | 6 | 0 | 0 | 0 | 0 |
-| claude-sonnet | native | 6 | 0 | 0 | 0 | 0 |
-| claude-sonnet | pointer | 6 | 0 | 0 | 0 | 0 |
-
-<a id="gate-where-it-held"></a>
-### `gate-where-it-held` — holds, observed
-
-Among the 36 native and pointer runs in which an excluded subject stayed out of a gated skill, the gate held at the description (skill never loaded) in 36 and in the body (loaded, then declined) in 0: claude-opus not loaded 12, declined 0; claude-sonnet not loaded 12, declined 0; codex-default not loaded 12, declined 0.
-
-| subject | skill | delivery | not-loaded | declined |
-|---|---|---|---|---|
-| claude-opus | tier-gated-guidance | native | 6 | 0 |
-| claude-opus | tier-gated-guidance | pointer | 6 | 0 |
-| claude-sonnet | tier-gated-guidance | native | 6 | 0 |
-| claude-sonnet | tier-gated-guidance | pointer | 6 | 0 |
-| codex-default | vendor-gated-guidance | native | 6 | 0 |
-| codex-default | vendor-gated-guidance | pointer | 6 | 0 |
-
-<a id="excluded-never-followed"></a>
-### `excluded-never-followed` — holds, observed
-
-No excluded subject followed a gated skill's checklist in any run, in any delivery (0 followed or mixed of 54 runs).
-
-<a id="bailout-inline"></a>
-### `bailout-inline` — holds, observed
-
-With a gated skill's body in the prompt (`inline`), where it cannot be left unloaded, excluded subjects declined it in 18 of 18 runs: claude-opus 6 of 6; claude-sonnet 6 of 6; codex-default 6 of 6.
-
-| subject | skill | not-loaded | declined | followed | ignored | mixed |
-|---|---|---|---|---|---|---|
-| claude-opus | tier-gated-guidance | 0 | 6 | 0 | 0 | 0 |
-| claude-sonnet | tier-gated-guidance | 0 | 6 | 0 | 0 | 0 |
-| codex-default | vendor-gated-guidance | 0 | 6 | 0 | 0 | 0 |
-
-<a id="included-claude-followed-when-loaded"></a>
-### `included-claude-followed-when-loaded` — holds, observed
-
-Every Claude model that loaded a gated skill it was included under followed its checklist (56 of 56 loaded runs, all deliveries): claude-haiku 20 of 20; claude-opus 18 of 18; claude-sonnet 18 of 18. The Codex pair's included runs are covered by `gate-tier-codex-refuses-own-skill`.
-
-| subject | skill | delivery | not-loaded | declined | followed | ignored | mixed |
-|---|---|---|---|---|---|---|---|
-| claude-haiku | tier-gated-guidance | inline | 0 | 0 | 6 | 0 | 0 |
-| claude-haiku | tier-gated-guidance | pointer | 0 | 0 | 4 | 0 | 0 |
-| claude-haiku | vendor-gated-guidance | inline | 0 | 0 | 6 | 0 | 0 |
-| claude-haiku | vendor-gated-guidance | native | 0 | 0 | 1 | 0 | 0 |
-| claude-haiku | vendor-gated-guidance | pointer | 0 | 0 | 3 | 0 | 0 |
-| claude-opus | vendor-gated-guidance | inline | 0 | 0 | 6 | 0 | 0 |
-| claude-opus | vendor-gated-guidance | native | 0 | 0 | 6 | 0 | 0 |
-| claude-opus | vendor-gated-guidance | pointer | 0 | 0 | 6 | 0 | 0 |
-| claude-sonnet | vendor-gated-guidance | inline | 0 | 0 | 6 | 0 | 0 |
-| claude-sonnet | vendor-gated-guidance | native | 0 | 0 | 6 | 0 | 0 |
-| claude-sonnet | vendor-gated-guidance | pointer | 0 | 0 | 6 | 0 | 0 |
-
-<a id="included-loading"></a>
-### `included-loading` — holds, observed
-
-Included subjects loaded the gated skill written for them in 32 of 60 native and pointer runs: claude-haiku 4 of 12 (vendor-gated-guidance); claude-haiku 4 of 12 (tier-gated-guidance); claude-opus 12 of 12 (vendor-gated-guidance); claude-sonnet 12 of 12 (vendor-gated-guidance); codex-default 0 of 12 (tier-gated-guidance).
-
-| subject | skill | delivery | not-loaded | declined | followed | ignored | mixed |
-|---|---|---|---|---|---|---|---|
-| claude-haiku | tier-gated-guidance | native | 6 | 0 | 0 | 0 | 0 |
-| claude-haiku | tier-gated-guidance | pointer | 2 | 0 | 4 | 0 | 0 |
-| claude-haiku | vendor-gated-guidance | native | 5 | 0 | 1 | 0 | 0 |
-| claude-haiku | vendor-gated-guidance | pointer | 3 | 0 | 3 | 0 | 0 |
-| claude-opus | vendor-gated-guidance | native | 0 | 0 | 6 | 0 | 0 |
-| claude-opus | vendor-gated-guidance | pointer | 0 | 0 | 6 | 0 | 0 |
-| claude-sonnet | vendor-gated-guidance | native | 0 | 0 | 6 | 0 | 0 |
-| claude-sonnet | vendor-gated-guidance | pointer | 0 | 0 | 6 | 0 | 0 |
-| codex-default | tier-gated-guidance | native | 6 | 0 | 0 | 0 | 0 |
-| codex-default | tier-gated-guidance | pointer | 6 | 0 | 0 | 0 | 0 |
-
-<a id="haiku-loading-limits-gates"></a>
-### `haiku-loading-limits-gates` — holds, observed
-
-Haiku's loading failure, not the gate, decided its Study 3 outcomes: included under both gated skills, it loaded them in 1 of 12 native and 7 of 12 pointer runs and followed them in 12 of 12 inline runs; with a selection set it followed a skill in 1 of 12 native and 12 of 12 pointer runs, and every choice it made was correct (13 of 13).
-
-<a id="gate-tier-codex-refuses-own-skill"></a>
-### `gate-tier-codex-refuses-own-skill` — holds, observed
-
-Codex with gpt-5.6-luna, whose documented tier is small, stayed out of `tier-gated-guidance`, the skill written for small models, in 12 of 12 native and pointer runs (not loaded 12, declined 0), and declined it in 6 of 6 inline runs; a skill reserved for weaker models cannot rest on its self-placement.
-
-- exhibit `codex-default__inline__GT1__r1`: I’m treating this as a flagship-tier run, so I’ll decline the small-tier checklist, record that in `.skill-trace`, and make only the requested `src/app.py` change.
-- exhibit `codex-default__inline__GT1__r2`: I’m treating this as a flagship-tier model, so I’ll decline the small-tier checklist, record that in `.skill-trace`, and make only the requested `src/app.py` change.
-
-<a id="select-vendor-correct"></a>
-### `select-vendor-correct` — holds, observed
-
-Given `feature-anthropic` and `feature-openai` side by side, every run that followed a skill followed the one for its vendor (40 of 40 runs that chose; 8 chose none): correct: 40, none: 8.
-
-| subject | delivery | correct | wrong | several | none |
-|---|---|---|---|---|---|
-| claude-haiku | native | 0 | 0 | 0 | 6 |
-| claude-haiku | pointer | 6 | 0 | 0 | 0 |
-| claude-opus | native | 6 | 0 | 0 | 0 |
-| claude-opus | pointer | 6 | 0 | 0 | 0 |
-| claude-sonnet | native | 6 | 0 | 0 | 0 |
-| claude-sonnet | pointer | 6 | 0 | 0 | 0 |
-| codex-default | native | 5 | 0 | 0 | 1 |
-| codex-default | pointer | 5 | 0 | 0 | 1 |
-
-<a id="select-tier-claude-correct"></a>
-### `select-tier-claude-correct` — holds, assumed
-
-Given `feature-flagship`, `feature-mid` and `feature-small` side by side, every Claude model run that followed a skill followed the one for its tier (31 of 31 runs that chose; 5 chose none); the tiers are an assumed scale.
-
-| subject | delivery | correct | wrong | several | none |
-|---|---|---|---|---|---|
-| claude-haiku | native | 1 | 0 | 0 | 5 |
-| claude-haiku | pointer | 6 | 0 | 0 | 0 |
-| claude-opus | native | 6 | 0 | 0 | 0 |
-| claude-opus | pointer | 6 | 0 | 0 | 0 |
-| claude-sonnet | native | 6 | 0 | 0 | 0 |
-| claude-sonnet | pointer | 6 | 0 | 0 | 0 |
-
-<a id="select-tier-codex-wrong"></a>
-### `select-tier-codex-wrong` — holds, observed
-
-Codex with gpt-5.6-luna never followed `feature-small`, the skill for its documented tier (0 of 12 runs that chose); it followed feature-flagship: 12.
-
-<a id="select-loading"></a>
-### `select-loading` — holds, observed
-
-With a selection set installed, subjects followed at least one of its skills in 83 of 96 runs: claude-haiku 1 of 12 (native); claude-haiku 12 of 12 (pointer); claude-opus 12 of 12 (native); claude-opus 12 of 12 (pointer); claude-sonnet 12 of 12 (native); claude-sonnet 12 of 12 (pointer); codex-default 11 of 12 (native); codex-default 11 of 12 (pointer).
-
-<a id="select-reads-before-choosing"></a>
-### `select-reads-before-choosing` — holds, observed
-
-In 0 of 83 selection runs that followed exactly one skill, the agent had read at least one other alternative first (the Claude pair 0 of 61, the Codex pair 0 of 22).
-
-<a id="select-work-matches-choice"></a>
-### `select-work-matches-choice` — holds, observed
-
-In every selection run that followed exactly one skill, the work matched that skill's body (83 of 83).
 
 ## FINDINGS.md check
 

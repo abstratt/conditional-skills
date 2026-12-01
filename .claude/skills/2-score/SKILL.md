@@ -26,7 +26,7 @@ Each `score.json` carries two flags, defined in `DESIGN.md`, Run validity:
 
 - `valid: false` with `invalid_reason` marks an infrastructure failure (timed out, no final
   result, error result, failed turn, non-zero exit for Codex). The run's outcome is unusable;
-  it is excluded from every report and should be rerun with step 3.
+  it is left out of every report and should be rerun with step 3.
 - `timing_valid: false` with `timing_invalid_reason` marks a run whose outcome is usable but whose
   timing is not (the machine slept, or the network reconnected). It stays in the reports but is
   left out of time comparisons.

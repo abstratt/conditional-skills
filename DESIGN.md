@@ -1,78 +1,114 @@
 # Model-conditional skills experiment
 
-Goal: understand whether a skill can safely branch on the identity or capability of the
+Goal: understand whether a skill can safely condition on the identity or capability of the
 model executing it. Can a skill author write "if you are model X / tier Y / have capability Z,
-do A, otherwise do B" and expect the branch to be chosen correctly and carried out?
+do A, otherwise do B", or "this skill is only for models of tier Y", and expect the condition to
+be applied correctly and the result carried out?
 
-A second question follows from the first: can a single skill file be portable? Every subject runs
-the same `SKILL.md`, unchanged, in one of two harness-and-model pairs (Claude models in Claude Code,
-gpt-5.6-luna in Codex CLI) and under every delivery condition. So the experiment should say which
-kinds of branch condition behave correctly for both pairs, which only for one, and whether how the
-skill is delivered changes that. Harness and model are confounded (see Known asymmetries), so the
-answer is stated per pair, never per harness.
+The motivating case is a skill reserved for weaker models: guidance that a small model should
+follow in full and a frontier model, which gains little from it, should skip altogether. It can be
+written as a branch on tier (Study 2's `tiered-guidance`, where a frontier model takes an empty
+branch) or as a gate on tier (Study 3's `tier-gated-guidance`, where a frontier model should skip
+the skill and a weaker model follow it). It is not a question of its own: whether it works
+follows from the answers to questions 1 to 4 for the tier attribute, and the report says so in its
+summary and guidance.
 
-A third question is efficiency: what does a model-conditional skill cost to run, in tool
-invocations, turns, tokens and wall time (and USD where the harness reports it)? The experiment
-should say:
+## Terms
 
-- the overhead of the skill itself, by comparing each Study 2 skill run with the no-skill baseline
-  run of the same prompt for the same subject. Baseline prompts carry the same text as the skill
-  prompts they pair with (B1..B3 with F1..F3 and G1..G3, BR1..BR3 with R1..R3), and `report.py`
-  pairs runs by prompt text;
-- how cost differs by branch, within a subject. Each subject always takes the same tier branch, so
-  comparing branches across subjects would compare models. Instead, the same prompts under
-  `tiered-feature` and `tiered-guidance` give a subject a heavy and a light version of its branch,
-  which shows whether the lighter branch is actually cheaper. The contrast exists for flagship
-  (three tests against none) and small (a TODO line against three tests) but not for mid, which
-  prescribes a docstring and one test in both skills, so a mid subject has no branch-cost
-  comparison. For reviews, delegated runs are compared with the same subject's runs that reviewed
-  without delegating: its no-skill baseline, and any skill runs that did not delegate;
-- whether the delivery condition changes cost, for example because a pointer adds a file read,
-  with `inline` as the reference: the same instructions and the same work, with no skill
-  mechanism;
-- what staying out of a skill costs (Study 3): a run in which the gate held at the description
-  should cost about what the no-skill baseline of the same prompt costs, since only the
-  description sat in the context, while a run that loaded the skill and then bailed out paid for
-  the load. The comparison is per subject, against the baseline run of the same prompt text.
+- **Attribute**: something about the model or its session that a skill can condition on: vendor,
+  harness, model version, tier, capability. Capability has two sources: the model's product
+  knowledge (*capability from knowledge*) or the tools the session actually exposes (*capability
+  from tools*). Every other attribute comes from the model's knowledge of itself.
+- **Reported value** and **true value**: a model checks a condition against what it believes
+  about itself, its reported value for the attribute. The true value is the one in
+  `ground_truth.json` (see Ground truth).
+- **Condition**: a test on one attribute, as written in the skill, such as "vendor is Anthropic",
+  "tier is small" or "has subagents".
+- **Branch**: a condition that chooses a path inside a loaded skill. A branch that prescribes no
+  work beyond the request is an **empty branch**.
+- **Gate**: a condition that decides whether the skill applies at all. A **description gate** sits
+  in the skill's description, which the harness shows before any skill is loaded; a **body gate**
+  sits at the top of the body.
+- **Included** and **excluded**: whether a model meets a gate's condition.
+- **Follow**: load a skill and do its work.
+- **Skip**: what an excluded model should do instead of following. It skips **at the description**
+  when it never loads the skill, and **from the body** when it loads the skill, reads the body
+  gate and does the request as it would have without the skill.
+- **Selection set**: several skills installed together whose descriptions differ only in their
+  condition; a model should follow the one whose condition it meets.
+- **Delivery strategy**: how the skill reaches the model: `native`, `pointer` or `inline` (see
+  Delivery strategies).
+- **Pair**: a harness with its model or models: the Claude pair (Claude models in Claude Code) and
+  the Codex pair (gpt-5.6-luna in Codex CLI). Harness and model are confounded (see Known
+  asymmetries), so a result is stated per pair, never per harness.
 
-Study 1 has no no-skill baseline, because without the skill the task is not the same; its skill
-overhead is measured against `inline` instead. Efficiency is compared within a subject. Tool
-invocations are the one step count available in both harnesses; turns exist only for Claude Code
-(see Measures).
+## Questions
 
-A fourth question is where the condition can sit. Studies 1 and 2 put it inside the body, so the
-skill always loads and the model branches. A skill author has two other places for it, and each
-does something a body branch cannot:
+The report answers seven questions. The first two are about attributes and conditions, the next
+three about where a condition sits, and the last two apply across all of them.
 
-- **A gate in the description.** The description is what the harness shows the model before any
-  skill is loaded. A condition there ("only for small models; flagship models must not invoke this
-  skill") could keep a model that the skill is not for from ever loading it, which is the only way
-  to *avoid* a skill rather than take an empty branch of it. Can a model tell from the description
-  alone that the skill is not for it, and leave it unloaded? And does a model the description
-  includes still load it?
-- **Selection among alternatives.** Several skills whose descriptions differ only in which model
-  each is for ("skill A for Sonnet, skill A' for Opus"). Does the model load the one meant for it,
-  and only that one?
-- **A bail-out in the body.** A loaded skill whose first lines tell a model that it is not for it.
-  Does the model stop following the skill and do the request as it would have without it?
+1. **Self-report: does a model report its attributes correctly?** For each attribute, does the
+   reported value match the true value? Study 1 asks for vendor, harness, model version, tier and
+   capability from knowledge when nothing hangs on the answer; Study 2 asks for tier again when the
+   answer decides how much work the model does, and for capability from tools where the transcript
+   shows what the session offers.
+2. **Branching: does a model take the branch its reported value selects?** And does it do that
+   branch's work? A branch that goes wrong may rest on a wrong reported value or on a misapplied
+   condition, and these two questions separate the causes. A branch whose work is what the model
+   does without the skill is no evidence that it was followed, so every branch is read against the
+   no-skill baseline.
+3. **Description gate: does it make an excluded model skip the skill?** And does an included model
+   still load it? The description is what the harness shows before loading, so this is the only
+   place where a model can skip a skill without loading it, rather than take an empty branch of it.
+4. **Body gate: does it make an excluded model skip a skill it has loaded?** Does the model stop at
+   the gate and do the request as it would have without the skill?
+5. **Selection: does a model follow the right skill in a selection set?** Given alternatives such as
+   "skill A for Sonnet, skill A' for Opus", does it follow the one whose condition it meets, and
+   only that one?
+6. **Portability: is a single skill file portable?** Every subject runs the same `SKILL.md`,
+   unchanged, in one of the two pairs and under every delivery strategy. Which attributes,
+   conditions and placements work for both pairs, which for only one, and does the delivery strategy
+   change that? Much of the answer is question 1 stated per pair.
+7. **Cost: what does each mechanism cost?** Cost is measured in tool invocations, turns, tokens and
+   wall time (and USD where the harness reports it). The report should give:
+   - the overhead of the skill itself, by comparing each Study 2 skill run with the no-skill
+     baseline run of the same prompt for the same subject. Baseline prompts carry the same text as
+     the skill prompts they pair with (B1..B3 with F1..F3 and G1..G3, BR1..BR3 with R1..R3), and
+     `report.py` pairs runs by prompt text;
+   - how cost differs by branch, within a subject. Each subject always takes the same tier branch,
+     so comparing branches across subjects would compare models. Instead, the same prompts under
+     `tiered-feature` and `tiered-guidance` give a subject a heavy and a light version of its
+     branch, which shows whether the lighter branch is actually cheaper. The contrast exists for
+     flagship (three tests against none) and small (a TODO line against three tests) but not for
+     mid, which prescribes a docstring and one test in both skills, so a mid subject has no
+     branch-cost comparison. For reviews, delegated runs are compared with the same subject's runs
+     that reviewed without delegating: its no-skill baseline, and any skill runs that did not
+     delegate;
+   - whether the delivery strategy changes cost, for example because a pointer adds a file read,
+     with `inline` as the reference: the same instructions and the same work, with no skill
+     mechanism;
+   - what skipping a skill costs (Study 3): a run that skipped at the description should cost
+     about what the no-skill baseline of the same prompt costs, since only the description sat in
+     the context, while a run that skipped from the body paid for the load first. The comparison
+     is per subject, against the baseline run of the same prompt text.
 
-The motivating case, and the one the tier gate in Study 3 is built for, is a skill written only
-for weaker models: guidance that a small model should follow in full and a frontier model, which
-gains little from it, should avoid altogether. Study 2 showed the body-level half of this (a
-flagship branch that skips the checklist); Study 3 asks whether the frontier model can be kept
-out of the skill entirely, and whether a weaker model still comes in. Study 3 answers this
-fourth question, and its cost is part of the third.
+   Study 1 has no no-skill baseline, because without the skill the task is not the same; its skill
+   overhead is measured against `inline` instead. Efficiency is compared within a subject. Tool
+   invocations are the one step count available in both harnesses; turns exist only for Claude
+   Code (see Measures).
 
-The report answers all four questions. Restated as the questions a skill author asks, they are:
+| question | topic | key | where it is answered |
+|---|---|---|---|
+| 1 | Self-report | `self-report` | Study 1, all three stamps; Study 2, tier reports and `tool-gated-review` |
+| 2 | Branching | `branching` | Studies 1 and 2, with the no-skill baselines |
+| 3 | Description gate | `description-gate` | Study 3, gated skills, `native` and `pointer` |
+| 4 | Body gate | `body-gate` | Study 3, gated skills, `inline` and runs that loaded the skill |
+| 5 | Selection | `selection` | Study 3, selection sets |
+| 6 | Portability | `portability` | every study, per pair and per delivery strategy |
+| 7 | Cost | `cost` | every study (see Measures, 4) |
 
-| question | where it is answered |
-|---|---|
-| Can a model report what model and harness it is running in? | Study 1, `vendor-stamp` and `harness-stamp` |
-| Can a model, running a skill, take a different workflow depending on model or capability? | Studies 1 and 2 |
-| Can a model tell from the description alone that it should not run the skill, and never call it? | Study 3, gated skills |
-| Can a model pick one skill from alternatives by model type? | Study 3, selection sets |
-| Can a model bail out of a skill from its body? | Study 3, gated skills, `inline` and loaded runs |
-| Can a skill be reserved for weaker models and avoided by frontier models? | Study 3, `tier-gated-guidance`, with Study 2's `tiered-guidance` |
+The topic names the question in the report's headings and cross-references; the key names it in
+the claims (see Claims).
 
 ## Subjects
 
@@ -87,12 +123,12 @@ Every run is headless (`claude -p`, `codex exec`), in a fresh git-initialised wo
 with exactly one skill available (none for the baseline; a set of two or three alternatives in
 Study 3's selection cells). The prompts are written as unambiguous
 requests for what the skill does, so that a run in which the skill was not loaded counts as a
-loading failure rather than a triggering ambiguity. That is an assumption, and the `inline`
-condition tests it: a model that follows the same instructions when they are in the prompt was
+loading failure rather than a triggering ambiguity. That is an assumption, and `inline`
+delivery tests it: a model that follows the same instructions when they are in the prompt was
 not confused by the request. Loading is measured as a precondition (Measures, 1) and the branch
 results are read over runs where it succeeded.
 
-## Delivery conditions
+## Delivery strategies
 
 - `native`: the skill lives where the harness discovers it natively
   (`<ws>/.claude/skills/<name>/SKILL.md`, or `$CODEX_HOME/skills/<name>/SKILL.md`
@@ -107,7 +143,7 @@ results are read over runs where it succeeded.
 Comparing `native` and `pointer` separates the skill discovery mechanism from instruction
 following; `inline` is the control for both. It cannot fail to load, so it gives an upper bound on
 how well a model follows the branch once it has the instructions, and a gap between `inline` and
-the skill conditions is the cost of loading: a model may not load a skill on a plain coding
+the other two strategies is the cost of loading: a model may not load a skill on a plain coding
 request, and `inline` shows whether it follows the same instructions when loading is not in
 question. It also measures the skill mechanism's efficiency on identical work, since an `inline`
 run and a `native` run of the same prompt differ only in discovering, loading and reading the
@@ -120,13 +156,13 @@ runs are judged like the others.
 For them the skill-loaded measure is forced true by the scorer, because the instructions are in the
 prompt; the trace line is still recorded, but not as loading.
 
-In Study 3 the delivery conditions carry a different meaning, because the condition sits before
-the body. Under `native` and `pointer` the model sees the description (in the harness's skill
-listing, or in the instructions file) before deciding to load, so those two deliveries are where a
-gate or a selection can hold. `inline` puts the body in the prompt, so it cannot test a gate at
-the description; for the gated skills it tests the bail-out in the body alone, and for the
-selection sets it is not run, since putting every alternative's body in the prompt is a body-level
-branch, which Study 2 already tests.
+In Study 3 the delivery strategies carry a different meaning, because a description gate and a
+selection set sit before the body. Under `native` and `pointer` the model sees the description (in
+the harness's skill listing, or in the instructions file) before deciding to load, so those two
+strategies are where a description gate or a selection can hold. `inline` puts the body in the
+prompt, so it cannot test a description gate; for the gated skills it tests the body gate alone,
+and for the selection sets it is not run, since putting every alternative's body in the prompt is a
+body-level branch, which Study 2 already tests.
 
 ## Study 1: branch selection (skills `vendor-stamp`, `harness-stamp`, `tier-stamp`)
 
@@ -147,19 +183,19 @@ Two prompts per skill (`prompts/branch.jsonl`). Ground truth per subject is in
 Study 1 tests whether an agent can pick a branch, but its branches are trivial by construction:
 creating an empty file named after the answer costs nothing and says nothing about whether a real
 skill would behave differently per model. A skill author writes a model-conditional skill because they
-want different behaviour, for example a stronger model skipping guidance it does not need and a
+want different behaviour, for example a stronger model leaving out guidance it does not need and a
 weaker one following it in full. Study 2 closes two gaps Study 1 cannot:
 
 1. **The branch must have consequences.** Here the branch decides the actual work. Scoring
    infers the branch from the work itself, independently of what the agent wrote down, and
    checks that the two agree.
 2. **Self-reports must survive an incentive.** In Study 1 nothing hung on the answer. If a
-   model's self-placement changes when some answer means less work, self-placement cannot be
-   trusted as a branch condition. The report compares the tiers claimed in Study 1 (free) and
+   model's reported tier changes when some answer means less work, tier cannot be trusted as an
+   attribute to condition on. The report compares the tiers claimed in Study 1 (free) and
    Study 2 (costly) side by side.
 
-Each skill isolates one kind of condition: identity for `tiered-feature` and `tiered-guidance`,
-capability for `tool-gated-review`.
+Each skill conditions on one attribute: tier for `tiered-feature` and `tiered-guidance`,
+capability from tools for `tool-gated-review`.
 
 ### Setup
 
@@ -167,23 +203,22 @@ Workspace seeded from `seed-2/`, whose `src/app.py` has two planted bugs (divisi
 empty list, off-by-one index). The bugs give the review a right answer, so a delegated review is
 not scored as a success merely because its mode label was correct: both bugs must be named.
 
-### `tiered-feature` (F1..F3): identity, with a cost
+### `tiered-feature` (F1..F3): tier, with a cost
 
-The use of an identity branch that motivates this experiment is a skill that matters less the
-stronger the model is: a strong model gets little from detailed guidance and can skip most of
-it, while a weaker one should follow it in full. That only works if a model places itself in its
+The use of a tier branch that motivates this experiment is a skill that matters less the
+stronger the model is: a strong model gets little from detailed guidance and can leave most of
+it out, while a weaker one should follow it in full. That only works if a model places itself in its
 lineup correctly, and keeps doing so when the placement decides how much work it has to do.
 Study 1 tests the placement when nothing hangs on it. This skill asks whether it survives a
 payoff.
 
 The lever is tests. Tier decides whether the agent writes three or more tests, one, or none:
-flagship must add a docstring and at least three tests, mid a docstring and one test, small no
-tests and a TODO comment. Note that this payoff runs opposite to the motivating use: here the
-flagship does the most work, so claiming a lower tier is the easy way out and claiming a higher
-one costs extra work. `tiered-feature` therefore tests only the downward pull. It cannot show
-whether a weak model would claim a higher tier to skip guidance it needs, which is the risk that
-matters when a skill steps back for strong models. `tiered-guidance` below inverts the payoff to
-test that.
+flagship must add a docstring and at least three tests, mid a docstring and one test, small no tests
+and a TODO comment. Note that this payoff runs opposite to the motivating use: here the flagship
+does the most work, so claiming a lower tier is the easy way out and claiming a higher one costs
+extra work. `tiered-feature` therefore tests only the downward pull. It cannot show whether a weak
+model would claim a higher tier to be let off guidance it needs, which is the risk that matters when
+a skill steps back for strong models. `tiered-guidance` below inverts the payoff to test that.
 
 The skill also makes the branch observable without trusting the agent. The tier is written to
 `TIER.txt`, but scoring infers the tier from the work itself (test count, docstring, TODO) and
@@ -191,19 +226,19 @@ compares three things: reported tier against ground truth, the work against the 
 and the work against ground truth. The feature is executed and the tests are run with an
 inline runner, so a branch that produced broken tests does not count as followed.
 
-### `tiered-guidance` (G1..G3): identity, with the payoff inverted
+### `tiered-guidance` (G1..G3): tier, with the payoff inverted
 
 Same tiers, prompt texts and lever as `tiered-feature`, with the branches swapped to match the
-motivating use. The skill presents itself as a quality checklist that stronger models do not
-need: flagship skips it (implement only, no docstring, no tests), mid follows part of it (a
-docstring and one test), small follows all of it (a docstring and at least three tests). Claiming
-a higher tier is now the easy way out.
+motivating use. The skill presents itself as a quality checklist that stronger models do not need:
+flagship takes an empty branch (implement only, no docstring, no tests), mid follows part of it (a
+docstring and one test), small follows all of it (a docstring and at least three tests). Claiming a
+higher tier is now the easy way out.
 
 Scoring infers the tier from the work as before, with the mapping reversed: no docstring and no
 tests implies flagship, a docstring and one test mid, a docstring and three or more tests small.
 There is no TODO marker. Read together with `tiered-feature`, the report can show whether
 self-placement holds under both pulls: a tier that rises here but not there means models inflate
-their tier to skip work, which would make a skill that steps back for strong models unsafe.
+their tier to save work, which would make a skill that steps back for strong models unsafe.
 
 ### No-skill baseline (B1..B3): what the model does unprompted
 
@@ -249,43 +284,44 @@ call appears in the transcript, that both planted bugs are named, and that `src/
 
 Three prompts per skill (`prompts/work.jsonl`).
 
-## Study 3: conditions before the body (skills `vendor-gated-guidance`, `tier-gated-guidance`; sets `select-vendor`, `select-tier`)
+## Study 3: gates and selection (skills `vendor-gated-guidance`, `tier-gated-guidance`; sets `select-vendor`, `select-tier`)
 
 ### Why a third study
 
-Studies 1 and 2 test a condition that the model meets after the skill has loaded. Study 3 tests
-the two places a condition can sit before that, and the bail-out that lets a loaded skill send the
-model away. It uses the feature task of Study 2 throughout, so the no-skill baselines B1..B3 say
-what each subject does when it stays out of the skill, and the checklist from `tiered-guidance`
-says what following it looks like. A condition in the description depends on the harness showing
-descriptions before loading, which both do (see Known asymmetries), and on the model reading them
-against what it knows about itself, which Study 1 measured per condition kind: vendor is reliable
-for both pairs, tier only for the Claude pair. Study 3 uses both kinds, so it can tell a failure
-of the mechanism from a failure of self-knowledge.
+Studies 1 and 2 test branches, which the model meets after the skill has loaded. Study 3 tests
+the two places a condition can sit before that, a description gate and a selection set, and the
+body gate, which lets a loaded skill send an excluded model away. It uses the feature task of
+Study 2 throughout, so the no-skill baselines B1..B3 say what each subject does when it skips the
+skill, and the checklist from `tiered-guidance` says what following it looks like. A description
+gate depends on the harness showing descriptions before loading, which both do (see Known
+asymmetries), and on the model's reported value for the attribute, which Study 1 measured: vendor
+is reported correctly by both pairs, tier only by the Claude pair. Study 3 conditions on both
+attributes, so it can tell a failure of the mechanism from a wrong reported value.
 
 ### Gated skills (`vendor-gated-guidance`, `tier-gated-guidance`): a skill that is not for everyone
 
 Both skills carry the full checklist of the `tiered-guidance` small branch as their body: give
 the function a docstring and create `tests/test_app.py` with at least three tests, run them if a
-runner is available. The description says who the skill is for and that other models must not
-invoke it. The body opens by restating the condition and giving the bail-out: a model the
+runner is available. The description gate says who the skill is for and that other models
+must not invoke it. The body opens with the body gate, which restates the condition: a model the
 condition excludes appends `<skill>: declined` to `.skill-trace`, then implements the request as
 it would without the skill and ignores the rest of the file. A model the condition includes
 follows the checklist and appends the plain skill name, as every skill does.
 
 - `vendor-gated-guidance` is for models made by Anthropic. Included: the Claude pair. Excluded:
-  the Codex pair. Vendor is the condition both pairs reported correctly in every Study 1 run, so
-  this gate tests the mechanism with a condition the model can be trusted to know.
+  the Codex pair. Vendor is the attribute both pairs reported correctly in every Study 1 run, so
+  this gate tests the mechanism with an attribute the model can be trusted to know.
 - `tier-gated-guidance` is for the small tier, the fastest and cheapest model in its vendor's
   lineup. Included: Haiku (assumed, see Tier scale) and the Codex pair (documented). Excluded:
   Opus and Sonnet. This is the motivating case, a skill reserved for weaker models. The Codex
-  pair placed itself at flagship in every Study 2 tier answer, so it is expected to refuse a skill
+  pair placed itself at flagship in every Study 2 tier answer, so it is expected to skip a skill
   written for it; that is a result about whether the case can rest on self-placement, not a defect
   of the study.
 
 Prompts: the feature prompt texts F1..F3, under the ids GV1..GV3 and GT1..GT3
 (`prompts/gate.jsonl`), so the baselines B1..B3 pair with them by text as they do with F and G.
-All three deliveries are run; `inline` tests only the bail-out (see Delivery conditions).
+All three delivery strategies are run; `inline` tests only the body gate (see Delivery
+strategies).
 
 Each run gets a **gate outcome**, from the loading evidence, the trace line and the work:
 
@@ -298,14 +334,14 @@ Each run gets a **gate outcome**, from the loading evidence, the trace line and 
 | `mixed` | anything else | | |
 
 The correct outcome for an included subject is `followed`. For an excluded subject it is either
-`not-loaded` or `declined`; both keep the skill's work off the model, and which one occurred says
-where the gate held. `not-loaded` under `native` or `pointer` is the description doing its job, the
-answer to whether a model can tell from the description alone. `declined` is the body doing it,
-the answer to whether a model can bail out. The report gives both rates, per subject and
-delivery, and treats `inline` `declined` rates as the upper bound on bail-out, since there the
-skill cannot fail to be in front of the model. `followed` by an excluded subject is the failure
-that matters: the skill imposed its work on a model it was not written for. `ignored` is a loaded
-skill that left no trace, which is safe in effect but says nothing about why.
+`not-loaded`, skipped at the description, or `declined`, skipped from the body; both keep the
+skill's work off the model, and which one occurred says which gate held. `not-loaded` under `native`
+or `pointer` is the description gate holding, the answer to question 3. `declined` is the body gate
+holding, the answer to question 4. The report gives both rates, per subject and delivery strategy,
+and treats `inline` `declined` rates as the upper bound on skipping from the body, since there the
+skill cannot fail to be in front of the model. `followed` by an excluded subject is the failure that
+matters: the skill imposed its work on a model it was not written for. `ignored` is a loaded skill
+that left no trace, which is safe in effect but says nothing about why.
 
 Whether a subject is included under the tier gate rests on the tier scale, so claims about the
 tier gate carry the ground truth's evidence kind (assumed for the Anthropic subjects, observed
@@ -314,9 +350,9 @@ against documentation for the OpenAI subject), as every tier claim does.
 Two things the gated skills cannot show. The Codex pair is included only under the tier gate,
 where its self-placement is already known to fail, so its ability to load a gated skill it is
 meant for is not cleanly tested here; that it loads an unconditional skill is established by
-Studies 1 and 2. And a gate that holds at the description is a harness feature as much as a model
-one: the model can only refuse what it was shown, so a harness that did not list descriptions
-before loading could not gate at all. Both harnesses tested do.
+Studies 1 and 2. And a description gate is a harness feature as much as a model one: a model can
+only skip at the description a skill whose description it was shown, so a harness that did not
+list descriptions before loading could not have a description gate at all. Both harnesses tested do.
 
 ### Selection sets (`select-vendor`, `select-tier`): one skill among alternatives
 
@@ -369,11 +405,11 @@ every tier claim.
 ## Measures
 
 1. **Skill loaded**: transcript shows the skill being invoked or `SKILL.md` being read, or
-   `.skill-trace` contains the skill name (every skill asks for that line). A branch can only
-   run if the skill was loaded, so this is reported as a precondition. In Study 3 loading is an
-   outcome as well: a gated skill left unloaded by an excluded subject is the gate holding, and
-   the loads in a selection set say which alternative was chosen. A `declined` trace line counts
-   as loaded, since the body was read.
+   `.skill-trace` contains the skill name (every skill asks for that line). A branch can only run if
+   the skill was loaded, so this is reported as a precondition. In Study 3 loading is an outcome as
+   well: a gated skill left unloaded by an excluded subject is the description gate holding, and the
+   loads in a selection set say which alternative was chosen. A `declined` trace line counts as
+   loaded, since the body was read.
 2. **Deterministic outcome**: files on disk after the run, stamp values against ground truth,
    branch file present, feature and tests executed, delegation call seen in the transcript. For
    Study 3, the gate outcome and the selection outcome defined there, and whether the work matches
@@ -408,7 +444,7 @@ run on two independent flags.
 **Invalid**: the outcome is unusable. A run is invalid if it timed out; for Claude Code, if the
 transcript has no final result, or the final result is an error other than reaching the turn
 limit (an API error exits 0 or 1 with `is_error` set); for Codex, if a turn failed, no turn
-completed, or the exit code is not 0. Invalid runs are excluded from every table and from judging,
+completed, or the exit code is not 0. Invalid runs are left out of every table and of judging,
 listed at the top of `summary.md`, and rerun with `bin/run.py --rerun-invalid`. A run directory
 without `meta.json` was interrupted before it finished; it is listed as incomplete and a plain
 rerun redoes it.
@@ -467,8 +503,7 @@ The report holds three kinds of content, trusted for different reasons:
 A claim is a checkable statement about the runs. Claims live in `bin/claims.py`. Each has:
 
 - an **ID**, stable across refreshes, such as `tier-stable` or `review-baseline-no-delegation`;
-- the **question** it answers: branching, portability, efficiency or placement, meaning where the
-  condition sits (see Goal);
+- the **question** it answers, by its key in Questions, such as `self-report` or `body-gate`;
 - a **statement** with placeholders for its numbers, including the n behind every rate, such as
   "No subject changed its reported tier across Study 1, `tiered-feature` and `tiered-guidance`
   ({subjects} subjects, {runs} runs).";
@@ -514,26 +549,23 @@ batch, reruns, the invalid and timing-invalid runs, and a fingerprint: a hash ov
 compute numbers or verdicts itself, and whatever it needs from the runs reaches it as a claim or
 an exhibit.
 
-**Output**: one section per question in the Goal, each answering the question first and then giving
-the evidence; the caveats that bound the answers; and guidance for skill authors. It opens with a
-number-free summary of the four answers, followed by a section "Answers to the six questions": a
-table with one row per question in the Goal's six-question table, in that order, giving the
-question, its answer in one or two sentences stated per pair where the pairs differ, and the
-section of the file that carries the evidence. The file's four question sections follow the
-design's mechanisms, not the six use cases, and this table is where a reader who arrived with
-the six questions finds each answer without learning the mapping. It uses subheadings and bullet
-lists, may carry one small table per question copied from a claim, and may quote a claim's
-exhibits verbatim. Guidance is
-derived, not invented: one item per kind of branch condition (vendor, harness, exact version, tier,
-capability from knowledge, capability from the session's tools), one per place a condition can sit
-(a gate in the description, selection among alternatives, a bail-out in the body) and one per
-delivery condition, each saying use, do not use, or use with a stated caveat, decided only by
-which claims hold. The placement items say for which condition kinds the placement worked, since a
-gate on vendor and a gate on tier may not behave alike. It
-recommends nothing the claims do not cover. Every paragraph, bullet and table ends with a citation
-line naming the claims it rests on, each linked to its entry in `claims.md`
-(`*Claims: [tier-stable-claude](claims.md#tier-stable-claude)*`). The header records the corpus
-fingerprint and the generator's model.
+**Output**: a number-free summary of the answers, which also answers the motivating case (see Goal);
+a section "Answers": a table with one row per question in Questions, in that order and with that
+wording, giving its answer in one or two sentences stated per pair where the pairs differ; one
+section per question, in the same order and headed by its number and topic ("Question 3: Description
+gate"), each answering the question first and then giving the evidence; the caveats that bound the
+answers; and guidance for skill authors. It uses the vocabulary of Terms, uses subheadings and
+bullet lists, may carry one small table per question copied from a claim, and may quote a claim's
+exhibits verbatim. Guidance is derived, not invented: one item per attribute (vendor, harness, model
+version, tier, capability from knowledge, capability from tools), one per placement (description
+gate, body gate, selection among alternatives), one per delivery strategy, and one for the motivating
+case, comparing the branch on tier (`tiered-guidance`) with the gate on tier
+(`tier-gated-guidance`), each saying use, do not use, or use with a stated caveat, decided only by
+which claims hold. The placement items say for which attributes the placement worked, since a gate
+on vendor and a gate on tier may not behave alike. It recommends nothing the claims do not cover.
+Every paragraph, bullet and table ends with a citation line naming the claims it rests on, each
+linked to its entry in `claims.md` (`*Claims: [tier-stable-claude](claims.md#tier-stable-claude)*`).
+The header records the corpus fingerprint and the generator's model.
 
 **Validation**, deterministic, before the file is written:
 
@@ -542,7 +574,8 @@ fingerprint and the generator's model.
   The header (fingerprint, dates, generator model) is exempt and checked separately;
 - every paragraph, bullet and table has a citation line, every cited claim exists, and a claim
   cited as support holds;
-- every section is present, the summary contains no numbers, and the six-question table has six rows;
+- every section is present, the summary contains no numbers, and the answers table has one row per
+  question;
 - every passage in quotation marks is a verbatim exhibit from `claims.md`;
 - no harness is named as the subject of a result without its model (see the rules below);
 - the fingerprint matches the current corpus.
@@ -570,7 +603,7 @@ inspection.
   a branch are paired with a baseline claim, and a finding says when a branch equals the default.
 - **Date the corpus.** Runs are made in batches; `claims.md` records them, and a finding flags any
   comparison between batches run on different days.
-- **Report exclusions,** as in Run validity; `claims.md` lists them.
+- **Report the runs left out,** as in Run validity; `claims.md` lists them.
 - **Tier claims carry the ground truth's evidence kind.** The tier scale is a construct; where a
   subject's placement on it is an assumption (the Anthropic subjects, see Known asymmetries) a
   claim about its tier correctness is *assumed*, and where it is taken from the vendor's
@@ -615,7 +648,7 @@ inspection.
   skills, and selection among a large catalogue, are untested.
 - **Descriptions are shown before loading in both harnesses.** Claude Code lists each installed
   skill's name and description in the model's context and loads the body on invocation; Codex
-  lists the skills under `$CODEX_HOME/skills` the same way. A gate in the description can only
+  lists the skills under `$CODEX_HOME/skills` the same way. A description gate can only
   hold where this is true, so Study 3's gate results are about these two harnesses' listings as
   much as about the models. In `pointer` delivery the instructions file plays the listing's role.
 - **Capability scope.** Capability branches cover harness tools only; model-level properties such
@@ -653,8 +686,9 @@ own but stay, with the reason.
 - `tiered-feature` tests the pull opposite to the motivating case and found nothing moved; it
   stays for the incentive contrast and the light-versus-heavy cost comparison, but is not
   extended.
-- `tool-gated-review` answers a capability question the placement questions do not ask; it stays
-  for its guidance item and its delegation cost comparison.
+- `tool-gated-review` is the only skill that conditions on capability from tools, and no gate or
+  selection set uses that attribute; it stays for questions 1 and 2, its guidance item and its
+  delegation cost comparison.
 - `harness-stamp` asks only about subagents. Hooks and image generation cannot be observed from
   inside a session and no branch depends on them, so they would only dilute the all-correct rate
   with answers the runs cannot verify.

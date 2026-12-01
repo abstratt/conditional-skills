@@ -162,7 +162,7 @@ def main():
     args = ap.parse_args()
     prompts = [p for p in load_prompts(args.study) if not args.prompts or p["id"] in args.prompts]
     # delivery is meaningless without a skill, so baseline prompts get a single "none" cell;
-    # a selection set cannot be delivered inline (DESIGN.md, Delivery conditions), so those cells are dropped
+    # a selection set cannot be delivered inline (DESIGN.md, Delivery strategies), so those cells are dropped
     def deliveries(p):
         if not prompt_skills(p): return ["none"]
         return [d for d in args.delivery if not (p["kind"] == "selection" and d == "inline")]

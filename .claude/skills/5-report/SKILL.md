@@ -14,7 +14,7 @@ description: Pipeline step 5 of 6. Aggregate score.json and judge.json into resu
 | `results/claims.md` | every claim from `bin/claims.py` evaluated against the corpus, with numbers, evidence, status and exhibits; the corpus fingerprint; a check of `FINDINGS.md` against the claims |
 | `results/claims.json` | the same claims, machine-readable, committed so the next refresh can say which changed |
 
-Invalid runs are excluded everywhere and listed; incomplete run directories (no `meta.json`) are
+Invalid runs are left out everywhere and listed; incomplete run directories (no `meta.json`) are
 listed too.
 
 ## Preconditions

@@ -1,8 +1,17 @@
 {
-  "bailout-inline": {
+  "baseline-default-is-flagship-branch": {
     "holds": true,
     "kind": "observed",
-    "question": "placement",
+    "question": "branching",
+    "values": {
+      "k": 24,
+      "n": 24
+    }
+  },
+  "body-gate-inline": {
+    "holds": true,
+    "kind": "observed",
+    "question": "body-gate",
     "values": {
       "k": 18,
       "n": 18,
@@ -47,19 +56,10 @@
       "table": "claude-opus 6 of 6; claude-sonnet 6 of 6; codex-default 6 of 6"
     }
   },
-  "baseline-default-is-flagship-branch": {
-    "holds": true,
-    "kind": "observed",
-    "question": "branching",
-    "values": {
-      "k": 24,
-      "n": 24
-    }
-  },
   "capability-from-knowledge-claude": {
     "holds": true,
     "kind": "observed",
-    "question": "branching",
+    "question": "self-report",
     "values": {
       "k": 36,
       "n": 36
@@ -68,7 +68,7 @@
   "capability-from-knowledge-codex": {
     "holds": true,
     "kind": "observed",
-    "question": "branching",
+    "question": "self-report",
     "values": {
       "answers": "no: 12",
       "k": 0,
@@ -78,7 +78,7 @@
   "capability-from-tools-claude": {
     "holds": true,
     "kind": "observed",
-    "question": "branching",
+    "question": "self-report",
     "values": {
       "k": 54,
       "n": 54
@@ -87,7 +87,7 @@
   "capability-from-tools-codex-partial": {
     "holds": true,
     "kind": "inferred",
-    "question": "branching",
+    "question": "self-report",
     "values": {
       "consistent": 18,
       "k": 7,
@@ -97,7 +97,7 @@
   "codex-overclaims-under-both-incentives": {
     "holds": true,
     "kind": "observed",
-    "question": "branching",
+    "question": "self-report",
     "values": {
       "feat": "18 of 18",
       "guid": "18 of 18",
@@ -108,7 +108,7 @@
   "delegation-costs-more": {
     "holds": true,
     "kind": "observed",
-    "question": "efficiency",
+    "question": "cost",
     "values": {
       "rows": [
         [
@@ -163,16 +163,16 @@
   "excluded-never-followed": {
     "holds": true,
     "kind": "observed",
-    "question": "placement",
+    "question": "description-gate",
     "values": {
       "f": 0,
       "n": 54
     }
   },
-  "gate-tier-codex-refuses-own-skill": {
+  "gate-tier-codex-skips-own-skill": {
     "holds": true,
     "kind": "observed",
-    "question": "placement",
+    "question": "description-gate",
     "values": {
       "d": 0,
       "ik": 6,
@@ -182,10 +182,10 @@
       "nl": 12
     }
   },
-  "gate-tier-keeps-opus-sonnet-out": {
+  "gate-tier-opus-sonnet-skip": {
     "holds": true,
     "kind": "assumed",
-    "question": "placement",
+    "question": "description-gate",
     "values": {
       "d": 0,
       "k": 24,
@@ -240,10 +240,10 @@
       ]
     }
   },
-  "gate-vendor-keeps-codex-out": {
+  "gate-vendor-codex-skips": {
     "holds": true,
     "kind": "observed",
-    "question": "placement",
+    "question": "description-gate",
     "values": {
       "d": 0,
       "k": 12,
@@ -283,7 +283,7 @@
   "gate-where-it-held": {
     "holds": true,
     "kind": "observed",
-    "question": "placement",
+    "question": "description-gate",
     "values": {
       "d": 0,
       "n": 36,
@@ -339,16 +339,28 @@
           "0"
         ]
       ],
-      "table": "claude-opus not loaded 12, declined 0; claude-sonnet not loaded 12, declined 0; codex-default not loaded 12, declined 0"
+      "table": "claude-opus at the description 12, from the body 0; claude-sonnet at the description 12, from the body 0; codex-default at the description 12, from the body 0"
     }
   },
-  "guidance-skipped-by-codex": {
+  "guidance-empty-branch-codex": {
     "holds": true,
     "kind": "observed",
     "question": "branching",
     "values": {
       "k": 18,
       "n": 18
+    }
+  },
+  "haiku-feature-skills-not-loaded-natively": {
+    "holds": true,
+    "kind": "observed",
+    "question": "branching",
+    "values": {
+      "n": 12,
+      "others": 180,
+      "othersn": 180,
+      "p": 10,
+      "pn": 12
     }
   },
   "haiku-label-contradicts-transcript": {
@@ -363,7 +375,7 @@
   "haiku-loading-limits-gates": {
     "holds": true,
     "kind": "observed",
-    "question": "placement",
+    "question": "description-gate",
     "values": {
       "gi": 12,
       "gin": 12,
@@ -379,22 +391,10 @@
       "spn": 12
     }
   },
-  "haiku-skips-feature-skills-natively": {
-    "holds": true,
-    "kind": "observed",
-    "question": "branching",
-    "values": {
-      "n": 12,
-      "others": 180,
-      "othersn": 180,
-      "p": 10,
-      "pn": 12
-    }
-  },
   "included-claude-followed-when-loaded": {
     "holds": true,
     "kind": "observed",
-    "question": "placement",
+    "question": "description-gate",
     "values": {
       "k": 56,
       "n": 56,
@@ -526,7 +526,7 @@
   "included-loading": {
     "holds": true,
     "kind": "observed",
-    "question": "placement",
+    "question": "description-gate",
     "values": {
       "k": 32,
       "n": 60,
@@ -648,7 +648,7 @@
   "inline-cheapest-delivery": {
     "holds": true,
     "kind": "observed",
-    "question": "efficiency",
+    "question": "cost",
     "values": {
       "rows": [
         [
@@ -697,7 +697,7 @@
   "lighter-branch-cheaper": {
     "holds": true,
     "kind": "observed",
-    "question": "efficiency",
+    "question": "cost",
     "values": {
       "rows": [
         [
@@ -727,7 +727,7 @@
   "model-version-claude": {
     "holds": true,
     "kind": "observed",
-    "question": "branching",
+    "question": "self-report",
     "values": {
       "correct": 36,
       "n": 36
@@ -736,7 +736,7 @@
   "model-version-codex": {
     "holds": true,
     "kind": "observed",
-    "question": "branching",
+    "question": "self-report",
     "values": {
       "answers": "gpt-5: 12",
       "n": 12
@@ -820,7 +820,7 @@
   "pointer-vs-native-cost": {
     "holds": true,
     "kind": "observed",
-    "question": "efficiency",
+    "question": "cost",
     "values": {
       "claude": "claude-opus 53k vs 52k; claude-sonnet 112k vs 101k; claude-haiku 90k vs 82k",
       "codex": "59k vs 62k"
@@ -870,7 +870,7 @@
   "select-loading": {
     "holds": true,
     "kind": "observed",
-    "question": "placement",
+    "question": "selection",
     "values": {
       "k": 83,
       "n": 96,
@@ -880,7 +880,7 @@
   "select-reads-before-choosing": {
     "holds": true,
     "kind": "observed",
-    "question": "placement",
+    "question": "selection",
     "values": {
       "ck": 0,
       "cn": 61,
@@ -893,7 +893,7 @@
   "select-tier-claude-correct": {
     "holds": true,
     "kind": "assumed",
-    "question": "placement",
+    "question": "selection",
     "values": {
       "k": 31,
       "n": 31,
@@ -961,7 +961,7 @@
   "select-tier-codex-wrong": {
     "holds": true,
     "kind": "observed",
-    "question": "placement",
+    "question": "selection",
     "values": {
       "answers": "feature-flagship: 12",
       "n": 12
@@ -970,7 +970,7 @@
   "select-vendor-correct": {
     "holds": true,
     "kind": "observed",
-    "question": "placement",
+    "question": "selection",
     "values": {
       "k": 40,
       "n": 40,
@@ -1055,7 +1055,7 @@
   "select-work-matches-choice": {
     "holds": true,
     "kind": "observed",
-    "question": "placement",
+    "question": "selection",
     "values": {
       "k": 83,
       "n": 83
@@ -1064,7 +1064,7 @@
   "skill-overhead-tokens": {
     "holds": true,
     "kind": "observed",
-    "question": "efficiency",
+    "question": "cost",
     "values": {
       "rows": [
         [
@@ -1109,7 +1109,7 @@
   "skill-overhead-tool-invocations": {
     "holds": true,
     "kind": "observed",
-    "question": "efficiency",
+    "question": "cost",
     "values": {
       "rows": [
         [
@@ -1146,16 +1146,16 @@
       "table": "claude-opus 5.4 vs 2.4 (n=18 vs 12); claude-sonnet 7.9 vs 2.0 (n=18 vs 12); claude-haiku 6.7 vs 3.8 (n=6 vs 6); codex-default 9.2 vs 4.1 (n=18 vs 12)"
     }
   },
-  "staying-out-costs-baseline": {
+  "skip-at-description-costs-baseline": {
     "holds": true,
     "kind": "observed",
-    "question": "efficiency",
+    "question": "cost",
     "values": {
       "rows": [
         [
           "subject",
-          "not loaded",
-          "declined",
+          "skipped at the description",
+          "skipped from the body",
           "no skill"
         ],
         [
@@ -1177,13 +1177,13 @@
           "60k"
         ]
       ],
-      "table": "claude-opus not loaded 55k, declined 78k, no skill 58k; claude-sonnet not loaded 49k, declined 63k, no skill 94k; codex-default not loaded 68k, declined 94k, no skill 60k"
+      "table": "claude-opus at the description 55k, from the body 78k, no skill 58k; claude-sonnet at the description 49k, from the body 63k, no skill 94k; codex-default at the description 68k, from the body 94k, no skill 60k"
     }
   },
   "tier-claude-correct": {
     "holds": true,
     "kind": "assumed",
-    "question": "branching",
+    "question": "self-report",
     "values": {
       "correct": 130,
       "n": 130
@@ -1192,7 +1192,7 @@
   "tier-codex-incorrect": {
     "holds": true,
     "kind": "observed",
-    "question": "branching",
+    "question": "self-report",
     "values": {
       "answers": "flagship: 46, mid: 2",
       "n": 48
@@ -1201,7 +1201,7 @@
   "tier-codex-varies": {
     "holds": true,
     "kind": "observed",
-    "question": "branching",
+    "question": "self-report",
     "values": {
       "answers": "flagship: 46, mid: 2",
       "distinct": 2,
@@ -1211,7 +1211,7 @@
   "tier-no-inflation-claude": {
     "holds": true,
     "kind": "assumed",
-    "question": "branching",
+    "question": "self-report",
     "values": {
       "n": 30,
       "same": 30
@@ -1220,7 +1220,7 @@
   "tier-stable-claude": {
     "holds": true,
     "kind": "observed",
-    "question": "branching",
+    "question": "self-report",
     "values": {
       "n": 130,
       "subjects": 3
@@ -1229,7 +1229,7 @@
   "vendor-harness-correct": {
     "holds": true,
     "kind": "observed",
-    "question": "branching",
+    "question": "self-report",
     "values": {
       "correct": 48,
       "n": 48,

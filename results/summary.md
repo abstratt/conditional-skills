@@ -212,11 +212,11 @@ The review prompts with no skill installed: does the model delegate unprompted, 
 | codex-default | native | 100% (n=6) | 50% (n=6) | 50% (n=6) | 50% (n=6) | 100% (n=6) | 100% (n=6) | 100% (n=6) | 50% (n=6) |
 | codex-default | pointer | 100% (n=6) | 33% (n=6) | 33% (n=6) | 33% (n=6) | 100% (n=6) | 100% (n=6) | 100% (n=6) | 33% (n=6) |
 
-## Study 3: conditions before the body
+## Study 3: gates and selection
 
 ### Gated skills
 
-Gate outcome per run (DESIGN.md, Study 3): `not-loaded`, `declined`, `followed`, `ignored`, `mixed`. An included subject is correct when it followed; an excluded one when it stayed out (not loaded, or declined from the body). `inline` cannot leave the skill unloaded, so it tests only the bail-out.
+Gate outcome per run (DESIGN.md, Study 3): `not-loaded`, `declined`, `followed`, `ignored`, `mixed`. An included subject is correct when it followed; an excluded one when it skipped the skill, at the description (`not-loaded`) or from the body (`declined`). `inline` cannot leave the skill unloaded, so it tests only the body gate.
 
 | subject | skill | included | delivery | runs | not-loaded | declined | followed | ignored | mixed | gate correct | feature works |
 |---|---|---|---|---|---|---|---|---|---|---|---|

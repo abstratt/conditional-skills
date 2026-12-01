@@ -1,17 +1,17 @@
 # Model-conditional skills experiment
 
-Can a skill safely branch on the identity or capability of the model running it, is such a skill
-portable across harnesses, and what does it cost? `DESIGN.md` states the questions and how they
-are answered; this file says how to read the repository and how to run the experiment.
+Can a skill safely branch on, or be gated by, the identity or capability of the model running it,
+is such a skill portable across harnesses, and what does it cost? `DESIGN.md` states the questions
+and how they are answered; this file says how to read the repository and how to run the experiment.
 
 ## Reading order
 
-1. `DESIGN.md`: the questions, the studies, the measures, run validity, ground-truth provenance and
-   the report's trust model. It is the only hand-written source of judgement; the report is built
-   from it and from the runs.
-2. `results/FINDINGS.md`: the answers to the four questions, with caveats and guidance. Written by
-   an LLM from the two files below and `DESIGN.md`, then validated: every paragraph cites the claims
-   it rests on, and every number comes from `claims.md` or `summary.md`.
+1. `DESIGN.md`: the terms, the questions, the studies, the measures, run validity, ground-truth
+   provenance and the report's trust model. It is the only hand-written source of judgement; the
+   report is built from it and from the runs.
+2. `results/FINDINGS.md`: the answers to the seven questions, with caveats and guidance. Written by
+   an LLM from `DESIGN.md`, `claims.md` and `summary.md`, then validated: every paragraph cites
+   the claims it rests on, and every number comes from `claims.md` or `summary.md`.
 3. `results/claims.md`: the checkable verdicts, each with its numbers, evidence kind, status and
    exhibits, plus the corpus it was computed from and a check of `FINDINGS.md` against it.
 4. `results/summary.md`: the generated tables, one per study, skill and baseline, plus adherence,
@@ -119,7 +119,7 @@ python3 bin/run.py --rerun-invalid --dry-run          # the cells step 3 would r
 ```
 
 Skip step 3 when both print nothing. `summary.md` also lists invalid and incomplete runs, with
-reasons, in an "Excluded runs" section at the top that appears only when there are some. A run whose
+reasons, in a "Runs left out" section at the top that appears only when there are some. A run whose
 timing is invalid (the machine slept) keeps its outcome and is not rerun; it is only left out of
 time comparisons.
 

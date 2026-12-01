@@ -30,7 +30,7 @@ Subset flags (combine freely):
 |---|---|
 | `--study branch` / `--study work` / `--study gate` | Study 1 (vendor-stamp, harness-stamp, tier-stamp), Study 2 (tiered-feature, tiered-guidance, tool-gated-review, baselines) or Study 3 (gated skills GV/GT, selection sets SV/ST; sets have no inline cells) |
 | `--subjects claude-opus claude-sonnet claude-haiku codex-default` | one or more subjects |
-| `--delivery native pointer inline` | one or more delivery conditions |
+| `--delivery native pointer inline` | one or more delivery strategies |
 | `--prompts G1 G2 G3` | prompt ids, listed in `prompts/branch.jsonl` and `prompts/work.jsonl` |
 | `--reps N` | repetitions per cell, default 2 |
 | `--parallel N` | concurrent runs, default 3 |

@@ -78,7 +78,7 @@ def codex_evidence(run_dir, skills):
 
 def validity(run_dir, meta):
     """Split infrastructure failures from agent behaviour. An invalid run's outcome is unusable and it
-    is excluded and rerun; a run whose timing is invalid keeps its outcome but is left out of time comparisons."""
+    is left out and rerun; a run whose timing is invalid keeps its outcome but is left out of time comparisons."""
     evs = list(events(run_dir)) if (run_dir / "stdout.jsonl").exists() else []
     reason = None
     if meta.get("timed_out"):

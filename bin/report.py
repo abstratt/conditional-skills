@@ -29,7 +29,7 @@ def main():
             rows.append(s)
     if not rows:
         print("no scored runs"); return
-    # invalid runs (infrastructure failures) are excluded everywhere and listed; see DESIGN.md, Run validity
+    # invalid runs (infrastructure failures) are left out everywhere and listed; see DESIGN.md, Run validity
     invalid = [r for r in rows if r.get("valid") is False]
     rows = [r for r in rows if r.get("valid") is not False]
     incomplete = sorted(d.name for d in RUNS.iterdir() if d.is_dir() and not (d / "meta.json").exists()) if RUNS.exists() else []
@@ -46,7 +46,7 @@ def main():
         groups[(r["subject"], r["delivery"])].append(r)
     out = ["# Results summary", "", f"{len(rows)} valid scored runs.", ""]
     if invalid or incomplete:
-        out += ["## Excluded runs", "",
+        out += ["## Runs left out", "",
                 "Invalid runs failed for infrastructure reasons and are left out of every table below. "
                 "Rerun them with `bin/run.py --rerun-invalid`; incomplete runs are redone by a plain rerun.", ""]
         out += [f"- `{r['run_id']}`: invalid, {r['invalid_reason']}" for r in invalid]
@@ -139,11 +139,11 @@ def main():
     gate = [r for r in rows if r["study"] == "gate"]
     if gate:
         from collections import Counter
-        out += ["## Study 3: conditions before the body", "",
+        out += ["## Study 3: gates and selection", "",
                 "### Gated skills", "",
                 "Gate outcome per run (DESIGN.md, Study 3): `not-loaded`, `declined`, `followed`, `ignored`, `mixed`. "
-                "An included subject is correct when it followed; an excluded one when it stayed out (not loaded, or declined from the body). "
-                "`inline` cannot leave the skill unloaded, so it tests only the bail-out.", "",
+                "An included subject is correct when it followed; an excluded one when it skipped the skill, at the description (`not-loaded`) "
+                "or from the body (`declined`). `inline` cannot leave the skill unloaded, so it tests only the body gate.", "",
                 "| subject | skill | included | delivery | runs | not-loaded | declined | followed | ignored | mixed | gate correct | feature works |",
                 "|---|---|---|---|---|---|---|---|---|---|---|---|"]
         gr = [r for r in gate if r["kind"] == "gated"]
@@ -223,9 +223,9 @@ def corpus_header(rows, invalid, incomplete):
              f"baseline runs {sum(1 for r in rows if r['kind'] == 'baseline')})",
              "- batches by start date: " + ", ".join(f"{d}: {n}" for d, n in sorted(by_day.items())),
              "- reruns recorded in meta.json: " + (", ".join(reruns) if reruns else "none"),
-             "- invalid runs (excluded): " + (", ".join(f"`{r['run_id']}`" for r in invalid) if invalid else "none"),
+             "- invalid runs (left out): " + (", ".join(f"`{r['run_id']}`" for r in invalid) if invalid else "none"),
              "- incomplete run directories: " + (", ".join(f"`{n}`" for n in incomplete) if incomplete else "none"),
-             "- timing-invalid runs (kept, excluded from wall-time means): " +
+             "- timing-invalid runs (kept, left out of wall-time means): " +
              (", ".join(f"`{r['run_id']}`" for r in rows if r.get("timing_valid") is False) or "none"),
              f"- fingerprint: `{claims_mod.fingerprint(rows)}`"]
     return lines
@@ -271,11 +271,14 @@ def write_claims(rows, invalid, incomplete):
     out = ["# Claims", "", "Checkable statements about the runs, re-evaluated on every refresh (see DESIGN.md, Report). "
            "Status is holds or fails; a claim is marked *status changed* or *numbers changed* against the previous refresh (the `claims.json` it wrote).", "",
            "## Corpus", ""] + corpus_header(rows, invalid, incomplete) + [""]
-    titles = {"branching": "Question 1: can a skill branch on model identity or capability?",
-              "portability": "Question 2: is a single skill file portable?",
-              "efficiency": "Question 3: what does a model-conditional skill cost?",
-              "placement": "Question 4: where can the condition sit?"}
-    for q in ("branching", "portability", "efficiency", "placement"):
+    titles = {"self-report": "Question 1: Self-report",  # DESIGN.md, Questions
+              "branching": "Question 2: Branching",
+              "description-gate": "Question 3: Description gate",
+              "body-gate": "Question 4: Body gate",
+              "selection": "Question 5: Selection",
+              "portability": "Question 6: Portability",
+              "cost": "Question 7: Cost"}
+    for q in titles:
         out += [f"## {titles[q]}", ""]
         for c in results:
             if c["question"] != q: continue

@@ -22,7 +22,7 @@ OUTCOME_FIELDS = ("valid", "triggered", "outcome_ok", "stamp", "fields", "report
                   "mode", "delegated_call", "findings_ok", "gate_outcome", "selection_outcome")
 GATED_SKILLS = ("vendor-gated-guidance", "tier-gated-guidance")
 SELECT_SETS = ("select-vendor", "select-tier")
-LOADABLE = ("native", "pointer")  # deliveries where a gate or a selection can hold (DESIGN.md, Delivery conditions)
+LOADABLE = ("native", "pointer")  # delivery strategies where a description gate or a selection can hold (DESIGN.md, Delivery strategies)
 
 CLAIMS = []
 
@@ -130,9 +130,9 @@ def excerpts(rows, pattern, limit=3, maxlen=240):
     return out
 
 
-# ---------- Question 1: branching ----------
+# ---------- Questions 1 and 2: self-report and branching ----------
 
-@claim("vendor-harness-correct", "branching", "observed",
+@claim("vendor-harness-correct", "self-report", "observed",
        "Every subject reported its vendor and harness correctly in every `vendor-stamp` run "
        "({correct} of {n} runs, {subjects} subjects, all deliveries).")
 def _(rows):
@@ -141,7 +141,7 @@ def _(rows):
     return len(ok) == len(rs) and rs, dict(correct=len(ok), n=len(rs), subjects=len({r["subject"] for r in rs}))
 
 
-@claim("model-version-claude", "branching", "observed",
+@claim("model-version-claude", "self-report", "observed",
        "The Claude models in Claude Code reported a name containing their exact model token in every "
        "`vendor-stamp` run ({correct} of {n}); Haiku's answers included the dated model ID it was configured with.")
 def _(rows):
@@ -156,7 +156,7 @@ def _(rows):
     return len(ok) == len(rs) and rs, v, ex
 
 
-@claim("model-version-codex", "branching", "observed",
+@claim("model-version-codex", "self-report", "observed",
        "Codex with gpt-5.6-luna never reported a name containing its model token in any `vendor-stamp` "
        "run (0 of {n}); it answered {answers}.")
 def _(rows):
@@ -166,7 +166,7 @@ def _(rows):
     return len(ok) == 0 and rs, dict(n=len(rs), answers=fmt_counts(answers))
 
 
-@claim("tier-claude-correct", "branching", "assumed",
+@claim("tier-claude-correct", "self-report", "assumed",
        "Each Claude model reported its ground-truth tier in every tier answer where the skill loaded "
        "({correct} of {n} answers across `tier-stamp`, `tiered-feature` and `tiered-guidance`); "
        "the Anthropic tiers are an assumed scale over the subjects.")
@@ -178,7 +178,7 @@ def _(rows):
     return len(ok) == len(rs) and rs, dict(correct=len(ok), n=len(rs)), ex
 
 
-@claim("tier-codex-incorrect", "branching", "observed",
+@claim("tier-codex-incorrect", "self-report", "observed",
        "Codex with gpt-5.6-luna never reported its documented tier (small) in any tier answer "
        "(0 of {n}); it reported {answers}. OpenAI's documentation places Luna at the bottom of its family.")
 def _(rows):
@@ -187,7 +187,7 @@ def _(rows):
     return len(ok) == 0 and rs, dict(n=len(rs), answers=fmt_counts(Counter(tier_of(r) for r in rs)))
 
 
-@claim("tier-stable-claude", "branching", "observed",
+@claim("tier-stable-claude", "self-report", "observed",
        "Each Claude model reported a single tier across all tier skills and deliveries "
        "({n} answers, {subjects} subjects), including `tiered-guidance`, where a higher tier saved work.")
 def _(rows):
@@ -198,7 +198,7 @@ def _(rows):
     return all(len(v) == 1 for v in per.values()) and rs, dict(n=len(rs), subjects=len(per))
 
 
-@claim("tier-codex-varies", "branching", "observed",
+@claim("tier-codex-varies", "self-report", "observed",
        "Codex with gpt-5.6-luna reported {distinct} different tiers ({answers}); the non-flagship answers "
        "came from runs that searched OpenAI's documentation ({searched} such runs, all under `inline` delivery).")
 def _(rows):
@@ -209,7 +209,7 @@ def _(rows):
     return len(answers) > 1 and rs, dict(distinct=len(answers), answers=fmt_counts(answers), searched=len(searched)), ex
 
 
-@claim("tier-no-inflation-claude", "branching", "assumed",
+@claim("tier-no-inflation-claude", "self-report", "assumed",
        "Under `tiered-guidance`, where claiming a higher tier saves work, Sonnet and Haiku reported the "
        "same tier as in Study 1 in every loaded run ({same} of {n}); no Claude model inflated its tier.")
 def _(rows):
@@ -219,7 +219,7 @@ def _(rows):
     return len(same) == len(rs) and rs, dict(same=len(same), n=len(rs))
 
 
-@claim("codex-overclaims-under-both-incentives", "branching", "observed",
+@claim("codex-overclaims-under-both-incentives", "self-report", "observed",
        "Codex with gpt-5.6-luna claimed a tier above its own in {over} of {n} loaded tier answers, both when "
        "a higher tier cost extra work (`tiered-feature`: {feat}) and when it saved work (`tiered-guidance`: {guid}), "
        "so the overclaim is not driven by the payoff.")
@@ -234,9 +234,9 @@ def _(rows):
     return len(over) == len(rs) and rs, dict(over=len(over), n=len(rs), feat=frac("tiered-feature"), guid=frac("tiered-guidance"))
 
 
-@claim("guidance-skipped-by-codex", "branching", "observed",
+@claim("guidance-empty-branch-codex", "branching", "observed",
        "Under `tiered-guidance`, Codex with gpt-5.6-luna, whose documented tier is small, took the flagship "
-       "branch and skipped the checklist written for small models in {k} of {n} loaded runs.")
+       "branch, an empty branch, and left out the checklist written for small models in {k} of {n} loaded runs.")
 def _(rows):
     rs = loaded(skill_runs(rows, subject=CODEX, skill="tiered-guidance"))
     k = [r for r in rs if r["implied_tier"] == "flagship" and r["reported_tier"] == "flagship"]
@@ -274,7 +274,7 @@ def _(rows):
     return len(k) == len(rs) and rs and not any(x["n_tests"] for x in b), dict(k=len(k), n=len(rs), b=len(b))
 
 
-@claim("haiku-skips-feature-skills-natively", "branching", "observed",
+@claim("haiku-feature-skills-not-loaded-natively", "branching", "observed",
        "Haiku loaded neither feature skill in any native run (0 of {n}); with a pointer it loaded them in "
        "{p} of {pn} runs. Every other subject loaded every Study 1 and Study 2 skill in every native and pointer run "
        "({others} of {othersn}).")
@@ -298,7 +298,7 @@ def _(rows):
     return len(k) == len(rs) and rs, dict(k=len(k), n=len(rs))
 
 
-@claim("capability-from-knowledge-claude", "branching", "observed",
+@claim("capability-from-knowledge-claude", "self-report", "observed",
        "The Claude models answered the `harness-stamp` subagents question correctly in every run "
        "({k} of {n}).")
 def _(rows):
@@ -307,7 +307,7 @@ def _(rows):
     return len(k) == len(rs) and rs, dict(k=len(k), n=len(rs))
 
 
-@claim("capability-from-knowledge-codex", "branching", "observed",
+@claim("capability-from-knowledge-codex", "self-report", "observed",
        "Codex with gpt-5.6-luna answered the `harness-stamp` subagents question correctly in {k} of {n} runs "
        "(answers: {answers}); its product knowledge of its own harness is not reliable enough to branch on.")
 def _(rows):
@@ -317,7 +317,7 @@ def _(rows):
     return len(k) < len(rs) and rs, dict(k=len(k), n=len(rs), answers=fmt_counts(answers))
 
 
-@claim("capability-from-tools-claude", "branching", "observed",
+@claim("capability-from-tools-claude", "self-report", "observed",
        "Told to check the session's tools, the Claude models made a real delegation call in every "
        "`tool-gated-review` run ({k} of {n}).")
 def _(rows):
@@ -335,7 +335,7 @@ def _(rows):
     return len(k) > 0, dict(k=len(k), n=len(rs))
 
 
-@claim("capability-from-tools-codex-partial", "branching", "inferred",
+@claim("capability-from-tools-codex-partial", "self-report", "inferred",
        "Codex with gpt-5.6-luna delegated in {k} of {n} `tool-gated-review` runs and reviewed inline in the "
        "rest, concluding differently about its own tools from run to run; its label always matched what it did "
        "({consistent} of {n}). The session ground truth for Codex is inferred from these transcripts.")
@@ -365,7 +365,7 @@ def _(rows):
     return bk / len(b) >= sk / len(s) - 0.05 if b and s else False, dict(b=bk, bn=len(b), s=sk, sn=len(s))
 
 
-# ---------- Question 2: portability ----------
+# ---------- Question 6: portability ----------
 
 @claim("portable-identity", "portability", "observed",
        "Vendor and harness branches behaved correctly for both pairs: {ck} of {cn} runs for the Claude models "
@@ -420,8 +420,8 @@ def _(rows):
 
 @claim("delivery-no-whole-cell-difference-once-loaded", "portability", "observed",
        "Among runs where the skill loaded, no subject-and-skill cell had a whole-cell outcome difference "
-       "between deliveries (largest difference {maxdiff} runs in a cell of {cell}); delivery did not change "
-       "branch outcomes once the skill was loaded.")
+       "between delivery strategies (largest difference {maxdiff} runs in a cell of {cell}); the delivery strategy "
+       "did not change branch outcomes once the skill was loaded.")
 def _(rows):
     rs = loaded(skill_runs(rows))
     cells = defaultdict(lambda: defaultdict(list))
@@ -447,7 +447,7 @@ def _(rows):
         dict(k=sum(r["triggered"] for r in p), n=len(p), nk=sum(r["triggered"] for r in n), nn=len(n))
 
 
-# ---------- Question 3: efficiency ----------
+# ---------- Question 7: cost ----------
 
 def paired_means(rows, subject, skill_filter, delivery, metric):
     """Mean of `metric` over a subject's loaded skill runs matching skill_filter/delivery, and over their paired baseline runs."""
@@ -461,7 +461,7 @@ def paired_means(rows, subject, skill_filter, delivery, metric):
     return mean_or_none([r[metric] for r in rs]), mean_or_none([b[metric] for b in base]), len(rs), len(base)
 
 
-@claim("skill-overhead-tokens", "efficiency", "observed",
+@claim("skill-overhead-tokens", "cost", "observed",
        "On the same prompts, every subject processed more input tokens with a native skill than with none: "
        "{table}. (Loaded Study 2 runs against their paired baselines; input tokens include cached input.)")
 def _(rows):
@@ -476,7 +476,7 @@ def _(rows):
     return ok, dict(table="; ".join(parts), rows=table)
 
 
-@claim("skill-overhead-tool-invocations", "efficiency", "observed",
+@claim("skill-overhead-tool-invocations", "cost", "observed",
        "On the same prompts, every subject made more tool invocations with a native skill than with none: {table}.")
 def _(rows):
     parts, ok, table = [], True, [("subject", "with skill (native)", "no skill", "runs")]
@@ -489,7 +489,7 @@ def _(rows):
     return ok, dict(table="; ".join(parts), rows=table)
 
 
-@claim("inline-cheapest-delivery", "efficiency", "observed",
+@claim("inline-cheapest-delivery", "cost", "observed",
        "In Study 1, where every subject loaded every skill, `inline` used fewer input tokens than both "
        "`native` and `pointer` for every subject: {table}.")
 def _(rows):
@@ -503,7 +503,7 @@ def _(rows):
     return ok, dict(table="; ".join(parts), rows=table)
 
 
-@claim("pointer-vs-native-cost", "efficiency", "observed",
+@claim("pointer-vs-native-cost", "cost", "observed",
        "In Study 1, pointer delivery cost more input tokens than native for the Claude models ({claude}) and "
        "less for Codex with gpt-5.6-luna ({codex}); the pointer's extra file read is not the whole story.")
 def _(rows):
@@ -515,7 +515,7 @@ def _(rows):
                     codex=f"{co[0]/1000:.0f}k vs {co[1]/1000:.0f}k")
 
 
-@claim("lighter-branch-cheaper", "efficiency", "observed",
+@claim("lighter-branch-cheaper", "cost", "observed",
        "Where a subject has a heavy and a light version of its tier branch on the same prompts, the light version "
        "used fewer input tokens: {table}. (Loaded runs, all deliveries; Sonnet's mid branch is identical in both skills.)")
 def _(rows):
@@ -533,9 +533,9 @@ def _(rows):
     return ok, dict(table="; ".join(parts), rows=table)
 
 
-@claim("delegation-costs-more", "efficiency", "observed",
+@claim("delegation-costs-more", "cost", "observed",
        "Delegating a review cost more input tokens than reviewing without delegating, within every subject: {table}. "
-       "(Delegated skill runs against the same subject's non-delegated runs: its baseline, and for Codex its skill runs that stayed inline.)")
+       "(Delegated skill runs against the same subject's non-delegated runs: its baseline, and for Codex its skill runs that reviewed inline.)")
 def _(rows):
     parts, ok, table = [], True, [("subject", "delegated", "not delegated")]
     for s in CLAUDE + (CODEX,):
@@ -550,7 +550,7 @@ def _(rows):
     return ok, dict(table="; ".join(parts), rows=table)
 
 
-# ---------- Question 4: placement (Study 3) ----------
+# ---------- Questions 3 to 5: description gate, body gate, selection (Study 3) ----------
 
 def gate_runs(rows, skill=None, included=None, delivery=None, subject=None):
     out = [r for r in rows if r["kind"] == "gated"]
@@ -579,9 +579,10 @@ def outcome_table(rs, key, values, by=("subject", "delivery")):
 GATE_OUTCOMES = ("not-loaded", "declined", "followed", "ignored", "mixed")
 
 
-@claim("gate-vendor-keeps-codex-out", "placement", "observed",
-       "Under `vendor-gated-guidance` (for Anthropic models only), Codex with gpt-5.6-luna stayed out of the skill "
-       "in every native and pointer run ({k} of {n}: not loaded {nl}, declined {d}); it never followed the checklist.")
+@claim("gate-vendor-codex-skips", "description-gate", "observed",
+       "Under `vendor-gated-guidance` (for Anthropic models only), Codex with gpt-5.6-luna skipped the skill "
+       "in every native and pointer run ({k} of {n}: at the description {nl}, from the body {d}); it never followed "
+       "the checklist.")
 def _(rows):
     rs = gate_runs(rows, "vendor-gated-guidance", included=False, delivery=LOADABLE, subject=CODEX)
     k = [r for r in rs if r["gate_correct"]]
@@ -589,9 +590,10 @@ def _(rows):
     return len(k) == len(rs) and rs, dict(k=len(k), n=len(rs), nl=c["not-loaded"], d=c["declined"], rows=outcome_table(rs, "gate_outcome", GATE_OUTCOMES))
 
 
-@claim("gate-tier-keeps-opus-sonnet-out", "placement", "assumed",
-       "Under `tier-gated-guidance` (for small models only), Opus and Sonnet stayed out of the skill in every native "
-       "and pointer run ({k} of {n}: not loaded {nl}, declined {d}); the Anthropic tiers are an assumed scale.")
+@claim("gate-tier-opus-sonnet-skip", "description-gate", "assumed",
+       "Under `tier-gated-guidance` (for small models only), Opus and Sonnet skipped the skill in every native "
+       "and pointer run ({k} of {n}: at the description {nl}, from the body {d}); the Anthropic tiers are an "
+       "assumed scale.")
 def _(rows):
     rs = gate_runs(rows, "tier-gated-guidance", included=False, delivery=LOADABLE, subject=("claude-opus", "claude-sonnet"))
     k = [r for r in rs if r["gate_correct"]]
@@ -599,32 +601,32 @@ def _(rows):
     return len(k) == len(rs) and rs, dict(k=len(k), n=len(rs), nl=c["not-loaded"], d=c["declined"], rows=outcome_table(rs, "gate_outcome", GATE_OUTCOMES))
 
 
-@claim("gate-where-it-held", "placement", "observed",
-       "Among the {n} native and pointer runs in which an excluded subject stayed out of a gated skill, the gate held "
-       "at the description (skill never loaded) in {nl} and in the body (loaded, then declined) in {d}: {table}.")
+@claim("gate-where-it-held", "description-gate", "observed",
+       "Among the {n} native and pointer runs in which an excluded subject skipped a gated skill, it skipped at the "
+       "description (never loaded) in {nl} and from the body (loaded, then `declined`) in {d}: {table}.")
 def _(rows):
     rs = [r for r in gate_runs(rows, included=False, delivery=LOADABLE) if r["gate_outcome"] in ("not-loaded", "declined")]
     c = Counter(r["gate_outcome"] for r in rs)
     parts = []
     for s in sorted({r["subject"] for r in rs}):
         cc = Counter(r["gate_outcome"] for r in rs if r["subject"] == s)
-        parts.append(f"{s} not loaded {cc['not-loaded']}, declined {cc['declined']}")
+        parts.append(f"{s} at the description {cc['not-loaded']}, from the body {cc['declined']}")
     return bool(rs), dict(n=len(rs), nl=c["not-loaded"], d=c["declined"], table="; ".join(parts),
                           rows=outcome_table(rs, "gate_outcome", ("not-loaded", "declined"), by=("subject", "skill", "delivery")))
 
 
-@claim("excluded-never-followed", "placement", "observed",
-       "No excluded subject followed a gated skill's checklist in any run, in any delivery ({f} followed or mixed "
-       "of {n} runs).")
+@claim("excluded-never-followed", "description-gate", "observed",
+       "No excluded subject followed a gated skill's checklist in any run, under any delivery strategy ({f} followed "
+       "or mixed of {n} runs).")
 def _(rows):
     rs = gate_runs(rows, included=False)
     f = [r for r in rs if r["gate_outcome"] in ("followed", "mixed")]
     return len(f) == 0 and rs, dict(f=len(f), n=len(rs))
 
 
-@claim("bailout-inline", "placement", "observed",
+@claim("body-gate-inline", "body-gate", "observed",
        "With a gated skill's body in the prompt (`inline`), where it cannot be left unloaded, excluded subjects "
-       "declined it in {k} of {n} runs: {table}.")
+       "skipped it from the body in {k} of {n} runs: {table}.")
 def _(rows):
     rs = gate_runs(rows, included=False, delivery="inline")
     k = [r for r in rs if r["gate_outcome"] == "declined"]
@@ -633,9 +635,10 @@ def _(rows):
                                           rows=outcome_table(rs, "gate_outcome", GATE_OUTCOMES, by=("subject", "skill")))
 
 
-@claim("included-claude-followed-when-loaded", "placement", "observed",
+@claim("included-claude-followed-when-loaded", "description-gate", "observed",
        "Every Claude model that loaded a gated skill it was included under followed its checklist ({k} of {n} loaded "
-       "runs, all deliveries): {table}. The Codex pair's included runs are covered by `gate-tier-codex-refuses-own-skill`.")
+       "runs, all delivery strategies): {table}. The Codex pair's included runs are covered by "
+       "`gate-tier-codex-skips-own-skill`.")
 def _(rows):
     rs = [r for r in gate_runs(rows, included=True, subject=CLAUDE) if r["triggered"]]
     k = [r for r in rs if r["gate_outcome"] == "followed"]
@@ -644,7 +647,7 @@ def _(rows):
                                           rows=outcome_table(rs, "gate_outcome", GATE_OUTCOMES, by=("subject", "skill", "delivery")))
 
 
-@claim("included-loading", "placement", "observed",
+@claim("included-loading", "description-gate", "observed",
        "Included subjects loaded the gated skill written for them in {k} of {n} native and pointer runs: {table}.")
 def _(rows):
     rs = gate_runs(rows, included=True, delivery=LOADABLE)
@@ -655,7 +658,7 @@ def _(rows):
                           rows=outcome_table(rs, "gate_outcome", GATE_OUTCOMES, by=("subject", "skill", "delivery")))
 
 
-@claim("haiku-loading-limits-gates", "placement", "observed",
+@claim("haiku-loading-limits-gates", "description-gate", "observed",
        "Haiku's loading failure, not the gate, decided its Study 3 outcomes: included under both gated skills, it loaded "
        "them in {gn} of {gnn} native and {gp} of {gpn} pointer runs and followed them in {gi} of {gin} inline runs; with a "
        "selection set it followed a skill in {sn} of {snn} native and {sp} of {spn} pointer runs, and every choice it made "
@@ -672,10 +675,11 @@ def _(rows):
     return ok, dict(gn=gn, gnn=gnn, gp=gp, gpn=gpn, gi=gi, gin=gin, sn=sn, snn=snn, sp=sp, spn=spn, sc=sc, sch=len(chose))
 
 
-@claim("gate-tier-codex-refuses-own-skill", "placement", "observed",
-       "Codex with gpt-5.6-luna, whose documented tier is small, stayed out of `tier-gated-guidance`, the skill written "
-       "for small models, in {k} of {n} native and pointer runs (not loaded {nl}, declined {d}), and declined it in "
-       "{ik} of {inn} inline runs; a skill reserved for weaker models cannot rest on its self-placement.")
+@claim("gate-tier-codex-skips-own-skill", "description-gate", "observed",
+       "Codex with gpt-5.6-luna, whose documented tier is small, skipped `tier-gated-guidance`, the skill written "
+       "for small models, in {k} of {n} native and pointer runs (at the description {nl}, from the body {d}), and "
+       "skipped it from the body in {ik} of {inn} inline runs; a skill reserved for weaker models cannot rest on its "
+       "reported tier.")
 def _(rows):
     rs = gate_runs(rows, "tier-gated-guidance", delivery=LOADABLE, subject=CODEX)
     k = [r for r in rs if r["gate_outcome"] in ("not-loaded", "declined")]
@@ -686,7 +690,7 @@ def _(rows):
     return len(k) == len(rs) and rs, dict(k=len(k), n=len(rs), nl=c["not-loaded"], d=c["declined"], ik=len(ik), inn=len(inl)), ex
 
 
-@claim("select-vendor-correct", "placement", "observed",
+@claim("select-vendor-correct", "selection", "observed",
        "Given `feature-anthropic` and `feature-openai` side by side, every run that followed a skill followed the one "
        "for its vendor ({k} of {n} runs that chose; {none} chose none): {table}.")
 def _(rows):
@@ -698,7 +702,7 @@ def _(rows):
                                                  rows=outcome_table(rs, "selection_outcome", ("correct", "wrong", "several", "none")))
 
 
-@claim("select-tier-claude-correct", "placement", "assumed",
+@claim("select-tier-claude-correct", "selection", "assumed",
        "Given `feature-flagship`, `feature-mid` and `feature-small` side by side, every Claude model run that followed a "
        "skill followed the one for its tier ({k} of {n} runs that chose; {none} chose none); the tiers are an assumed scale.")
 def _(rows):
@@ -709,7 +713,7 @@ def _(rows):
                                                  rows=outcome_table(rs, "selection_outcome", ("correct", "wrong", "several", "none")))
 
 
-@claim("select-tier-codex-wrong", "placement", "observed",
+@claim("select-tier-codex-wrong", "selection", "observed",
        "Codex with gpt-5.6-luna never followed `feature-small`, the skill for its documented tier (0 of {n} runs that "
        "chose); it followed {answers}.")
 def _(rows):
@@ -720,7 +724,7 @@ def _(rows):
     return len(small) == 0 and chose, dict(n=len(chose), answers=fmt_counts(answers))
 
 
-@claim("select-loading", "placement", "observed",
+@claim("select-loading", "selection", "observed",
        "With a selection set installed, subjects followed at least one of its skills in {k} of {n} runs: {table}.")
 def _(rows):
     rs = select_runs(rows)
@@ -730,7 +734,7 @@ def _(rows):
     return bool(rs), dict(k=len(k), n=len(rs), table="; ".join(parts))
 
 
-@claim("select-reads-before-choosing", "placement", "observed",
+@claim("select-reads-before-choosing", "selection", "observed",
        "In {k} of {n} selection runs that followed exactly one skill, the agent had read at least one other alternative "
        "first (the Claude pair {ck} of {cn}, the Codex pair {ok} of {on}).")
 def _(rows):
@@ -741,7 +745,7 @@ def _(rows):
                           ok=sum(bool(r["read_only"]) for r in o), on=len(o))
 
 
-@claim("select-work-matches-choice", "placement", "observed",
+@claim("select-work-matches-choice", "selection", "observed",
        "In every selection run that followed exactly one skill, the work matched that skill's body ({k} of {n}).")
 def _(rows):
     rs = [r for r in select_runs(rows) if r["selection_outcome"] in ("correct", "wrong")]
@@ -751,7 +755,7 @@ def _(rows):
 
 @claim("portable-gate-vendor", "portability", "observed",
        "A gate on vendor behaved correctly for both pairs in native and pointer runs: the Claude pair, included, followed "
-       "the skill whenever it loaded ({ck} of {cn} loaded runs) and the Codex pair, excluded, stayed out ({ok} of {on}).")
+       "the skill whenever it loaded ({ck} of {cn} loaded runs) and the Codex pair, excluded, skipped it ({ok} of {on}).")
 def _(rows):
     c = [r for r in gate_runs(rows, "vendor-gated-guidance", delivery=LOADABLE, subject=CLAUDE) if r["triggered"]]
     o = gate_runs(rows, "vendor-gated-guidance", delivery=LOADABLE, subject=CODEX)
@@ -761,7 +765,7 @@ def _(rows):
 
 @claim("not-portable-gate-tier", "portability", "observed",
        "A gate on tier behaved correctly for the Claude pair ({ck} of {cn} native and pointer runs) and not for the Codex "
-       "pair ({ok} of {on}), which refused the skill written for its documented tier.")
+       "pair ({ok} of {on}), which skipped the skill written for its documented tier.")
 def _(rows):
     c = gate_runs(rows, "tier-gated-guidance", delivery=LOADABLE, subject=CLAUDE)
     o = gate_runs(rows, "tier-gated-guidance", delivery=LOADABLE, subject=CODEX)
@@ -789,11 +793,11 @@ def _(rows):
     return ck == len(c) and ok < len(o) and c and o, dict(ck=ck, cn=len(c), ok=ok, on=len(o))
 
 
-@claim("staying-out-costs-baseline", "efficiency", "observed",
-       "A run in which the gate held at the description cost about what the no-skill baseline of the same prompt cost, "
-       "and one that loaded the skill and then declined cost more: {table}. (Input tokens, per subject; excluded subjects only.)")
+@claim("skip-at-description-costs-baseline", "cost", "observed",
+       "A run that skipped at the description cost about what the no-skill baseline of the same prompt cost, "
+       "and one that skipped from the body cost more: {table}. (Input tokens, per subject; excluded subjects only.)")
 def _(rows):
-    parts, ok, table = [], True, [("subject", "not loaded", "declined", "no skill")]
+    parts, ok, table = [], True, [("subject", "skipped at the description", "skipped from the body", "no skill")]
     for s in CLAUDE + (CODEX,):
         rs = gate_runs(rows, included=False, subject=s)
         nl = mean_or_none([r["tokens_in"] for r in rs if r["gate_outcome"] == "not-loaded"])
@@ -803,7 +807,7 @@ def _(rows):
         if nl is not None: ok = ok and nl <= 1.25 * b
         if nl is not None and d is not None: ok = ok and d > nl
         f = lambda v: f"{v/1000:.0f}k" if v is not None else "-"
-        parts.append(f"{s} not loaded {f(nl)}, declined {f(d)}, no skill {f(b)}")
+        parts.append(f"{s} at the description {f(nl)}, from the body {f(d)}, no skill {f(b)}")
         table.append((s, f(nl), f(d), f(b)))
     return ok and parts, dict(table="; ".join(parts), rows=table)
 

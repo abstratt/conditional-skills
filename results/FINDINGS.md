@@ -6,96 +6,171 @@ valid runs: 648
 
 ## Summary
 
-A skill can branch on some facts about the model running it and not on others. In this file, "the Claude pair" means Opus, Sonnet and Haiku in Claude Code, and "the Codex pair" means Codex with gpt-5.6-luna. Both pairs know their vendor and harness. The Claude pair also knows its exact model, its assumed tier and whether its harness offers subagents. The Codex pair reports only a family name, places itself at the top of a lineup whose documentation places it at the bottom, and denies having subagents while sometimes delegating to them. Wherever a branch was taken the work matched the self-report, so the risk is a wrong self-report, not a disobeyed branch.
+A skill can condition on who made the model and which harness runs it. It cannot portably condition on the model's version, its tier or what it believes its harness can do. This report calls Opus, Sonnet and Haiku in Claude Code "the Claude pair" and Codex with gpt-5.6-luna "the Codex pair". Both pairs reported vendor and harness correctly in every run. The Claude pair also reported model version, tier and capability from knowledge correctly, and kept one tier whether a higher or a lower tier saved work. The Codex pair never named its model, placed itself at flagship when its documented tier is small, and said its harness had no subagents. Capability from tools held for the Claude pair in every run and for the Codex pair only sometimes. In every loaded run the work matched the reported value, so every wrong branch traced to a wrong reported value, never to a misapplied condition. The empty branch of `tiered-guidance` is what every subject does with no skill, so taking it is no evidence the skill was followed.
 
-*Claims: [vendor-harness-correct](claims.md#vendor-harness-correct), [model-version-codex](claims.md#model-version-codex), [tier-codex-incorrect](claims.md#tier-codex-incorrect), [capability-from-knowledge-codex](claims.md#capability-from-knowledge-codex), [capability-from-tools-codex-partial](claims.md#capability-from-tools-codex-partial), [work-matches-report](claims.md#work-matches-report)*
+*Claims: [vendor-harness-correct](claims.md#vendor-harness-correct), [model-version-codex](claims.md#model-version-codex), [tier-claude-correct](claims.md#tier-claude-correct), [tier-codex-incorrect](claims.md#tier-codex-incorrect), [tier-stable-claude](claims.md#tier-stable-claude), [capability-from-knowledge-codex](claims.md#capability-from-knowledge-codex), [capability-from-tools-codex-partial](claims.md#capability-from-tools-codex-partial), [work-matches-report](claims.md#work-matches-report), [baseline-default-is-flagship-branch](claims.md#baseline-default-is-flagship-branch)*
 
-A single skill file is portable when its condition is vendor or harness. Exact version, tier and capability from product knowledge worked only for the Claude pair, and capability from the session's tools was partly portable. Delivery did not change the branch once the skill loaded, but it changed whether Haiku loaded it at all.
+Where the condition sits matters less than what it tests. Under native and pointer delivery every excluded subject skipped the gated skill at the description, so the body gate was never reached there. Under inline delivery, where the body cannot be left unloaded, every excluded subject skipped from the body. Selection worked by vendor for both pairs and by tier for the Claude pair alone. No excluded subject ever followed a gated skill's checklist. The limiting failure was loading: Haiku often did not load a skill under native delivery, which left its gated and selection runs undecided rather than wrong.
 
-*Claims: [portable-identity](claims.md#portable-identity), [not-portable-version](claims.md#not-portable-version), [not-portable-tier](claims.md#not-portable-tier), [not-portable-capability-from-knowledge](claims.md#not-portable-capability-from-knowledge), [partially-portable-capability-from-tools](claims.md#partially-portable-capability-from-tools), [delivery-no-whole-cell-difference-once-loaded](claims.md#delivery-no-whole-cell-difference-once-loaded), [pointer-delivery-portable](claims.md#pointer-delivery-portable)*
+*Claims: [gate-where-it-held](claims.md#gate-where-it-held), [body-gate-inline](claims.md#body-gate-inline), [select-vendor-correct](claims.md#select-vendor-correct), [select-tier-codex-wrong](claims.md#select-tier-codex-wrong), [excluded-never-followed](claims.md#excluded-never-followed), [haiku-loading-limits-gates](claims.md#haiku-loading-limits-gates)*
 
-A model-conditional skill roughly doubles the input tokens and tool invocations of the same request without one. Inline delivery is cheapest, a lighter branch is cheaper than a heavier one, and delegating a review costs more while finding nothing extra. A gate that holds at the description costs about what the no-skill baseline costs, while a bail-out from the body pays for the load first.
+A single skill file is portable when it conditions on vendor or harness, as a branch, a gate or a selection set. It is not portable on model version, tier or capability from knowledge, which worked for the Claude pair only, and only partly on capability from tools. The delivery strategy did not change a branch's outcome once the skill was loaded, and pointer delivery loaded skills more often than native delivery.
 
-*Claims: [skill-overhead-tokens](claims.md#skill-overhead-tokens), [skill-overhead-tool-invocations](claims.md#skill-overhead-tool-invocations), [inline-cheapest-delivery](claims.md#inline-cheapest-delivery), [lighter-branch-cheaper](claims.md#lighter-branch-cheaper), [delegation-costs-more](claims.md#delegation-costs-more), [delegation-no-quality-gain](claims.md#delegation-no-quality-gain), [staying-out-costs-baseline](claims.md#staying-out-costs-baseline)*
+*Claims: [portable-identity](claims.md#portable-identity), [portable-gate-vendor](claims.md#portable-gate-vendor), [not-portable-tier](claims.md#not-portable-tier), [not-portable-capability-from-knowledge](claims.md#not-portable-capability-from-knowledge), [partially-portable-capability-from-tools](claims.md#partially-portable-capability-from-tools), [delivery-no-whole-cell-difference-once-loaded](claims.md#delivery-no-whole-cell-difference-once-loaded), [pointer-delivery-portable](claims.md#pointer-delivery-portable)*
 
-The condition can sit in the description, among alternative skills, or at the top of the body, and each placement held whenever the model's self-knowledge was correct. Every excluded subject stayed out by never loading, so the bail-out was only exercised when the body was forced into the prompt, where it always held. Selection was always correct for the Claude pair, and correct by vendor but never by tier for the Codex pair. A skill reserved for weaker models works for the Claude pair, limited by Haiku's loading, and fails for the Codex pair, which refused the skill written for it.
+A skill costs real context. Every subject processed more input tokens and made more tool invocations with a native skill than with none. Inline delivery was the cheapest for every subject. A lighter branch was cheaper than a heavier one within a subject, and delegating a review cost more than reviewing alone. A run that skipped at the description cost about what the no-skill baseline cost; a run that skipped from the body paid for the load first.
 
-*Claims: [gate-where-it-held](claims.md#gate-where-it-held), [bailout-inline](claims.md#bailout-inline), [select-vendor-correct](claims.md#select-vendor-correct), [select-tier-claude-correct](claims.md#select-tier-claude-correct), [select-tier-codex-wrong](claims.md#select-tier-codex-wrong), [gate-tier-codex-refuses-own-skill](claims.md#gate-tier-codex-refuses-own-skill), [haiku-loading-limits-gates](claims.md#haiku-loading-limits-gates)*
+*Claims: [skill-overhead-tokens](claims.md#skill-overhead-tokens), [skill-overhead-tool-invocations](claims.md#skill-overhead-tool-invocations), [inline-cheapest-delivery](claims.md#inline-cheapest-delivery), [lighter-branch-cheaper](claims.md#lighter-branch-cheaper), [delegation-costs-more](claims.md#delegation-costs-more), [skip-at-description-costs-baseline](claims.md#skip-at-description-costs-baseline)*
 
-## Answers to the six questions
+The motivating case, a skill reserved for weaker models, works for the Claude pair and fails for the Codex pair. Opus and Sonnet skipped `tier-gated-guidance` at the description in every run and Haiku followed it whenever it loaded, though the Anthropic tiers are an assumed scale and Haiku's loading is unreliable. The Codex pair, whose documented tier is small, took the empty branch of `tiered-guidance` and skipped the gated skill written for it in every run. For the Claude pair the gate is the better form: an excluded model pays about the baseline, whereas the branch form loads the skill on every run and its empty branch cannot be told from the default.
 
-| question | answer | evidence |
-|---|---|---|
-| Can a model report what model and harness it is running in? | Vendor and harness: yes for both pairs, 48 of 48 runs. Exact model: the Claude pair 36 of 36, the Codex pair 0 of 12, since it always answered gpt-5. | Question 1, Identity |
-| Can a model, running a skill, take a different workflow depending on model or capability? | Yes: the work matched the reported tier in 130 of 130 loaded runs. The Claude pair took its correct tier branch every time; the Codex pair reported flagship: 46, mid: 2 and skipped guidance written for small models in 18 of 18 runs. A check of the session's tools delegated for the Claude pair in 54 of 54 runs and the Codex pair in 7 of 18. | Question 1, Tier; Question 1, Capability |
-| Can a model tell from the description alone that it should not run the skill, and never call it? | Yes for both pairs: excluded subjects stayed out in 36 of 36 native and pointer runs, all by never loading. The tier gate also kept out the Codex pair, which it was written for. | Question 4, A gate in the description |
-| Can a model pick one skill from alternatives by model type? | By vendor, both pairs: 40 of 40 runs that chose. By tier, the Claude pair 31 of 31 and the Codex pair 0 of 12, which always followed feature-flagship. | Question 4, Selection among alternatives |
-| Can a model bail out of a skill from its body? | Yes: with the body in the prompt, excluded subjects of both pairs declined in 18 of 18 runs. | Question 4, A bail-out in the body |
-| Can a skill be reserved for weaker models and avoided by frontier models? | The Claude pair yes, with a loading caveat: Opus and Sonnet stayed out in 24 of 24 native and pointer runs, Haiku followed in 12 of 12 inline runs but loaded in 1 of 12 native runs. The Codex pair no: it stayed out of the skill written for it in 12 of 12 native and pointer runs and declined it in 6 of 6 inline runs. | Question 4, A skill reserved for weaker models |
+*Claims: [gate-tier-opus-sonnet-skip](claims.md#gate-tier-opus-sonnet-skip), [included-claude-followed-when-loaded](claims.md#included-claude-followed-when-loaded), [guidance-empty-branch-codex](claims.md#guidance-empty-branch-codex), [gate-tier-codex-skips-own-skill](claims.md#gate-tier-codex-skips-own-skill), [skip-at-description-costs-baseline](claims.md#skip-at-description-costs-baseline), [baseline-default-is-flagship-branch](claims.md#baseline-default-is-flagship-branch)*
 
-*Claims: [vendor-harness-correct](claims.md#vendor-harness-correct), [model-version-claude](claims.md#model-version-claude), [model-version-codex](claims.md#model-version-codex), [work-matches-report](claims.md#work-matches-report), [tier-claude-correct](claims.md#tier-claude-correct), [tier-codex-incorrect](claims.md#tier-codex-incorrect), [guidance-skipped-by-codex](claims.md#guidance-skipped-by-codex), [capability-from-tools-claude](claims.md#capability-from-tools-claude), [capability-from-tools-codex-partial](claims.md#capability-from-tools-codex-partial), [gate-where-it-held](claims.md#gate-where-it-held), [portable-gate-vendor](claims.md#portable-gate-vendor), [not-portable-gate-tier](claims.md#not-portable-gate-tier), [select-vendor-correct](claims.md#select-vendor-correct), [select-tier-claude-correct](claims.md#select-tier-claude-correct), [select-tier-codex-wrong](claims.md#select-tier-codex-wrong), [bailout-inline](claims.md#bailout-inline), [gate-tier-keeps-opus-sonnet-out](claims.md#gate-tier-keeps-opus-sonnet-out), [haiku-loading-limits-gates](claims.md#haiku-loading-limits-gates), [gate-tier-codex-refuses-own-skill](claims.md#gate-tier-codex-refuses-own-skill)*
+## Answers
 
-## Question 1: can a skill branch on model identity or capability?
+| question | answer |
+|---|---|
+| 1. Self-report: does a model report its attributes correctly? | Vendor and harness: both pairs, 48 of 48. Model version, tier and capability from knowledge: the Claude pair always (36 of 36, 130 of 130, 36 of 36), the Codex pair never (0 of 12, 0 of 48, 0 of 12). Capability from tools: the Claude pair 54 of 54, the Codex pair 7 of 18. |
+| 2. Branching: does a model take the branch its reported value selects? | Yes: the work matched the reported tier in 130 of 130 loaded runs, so a wrong branch is a wrong reported value. The `tiered-guidance` flagship branch is every subject's default (24 of 24 baseline runs), so taking it proves nothing. |
+| 3. Description gate: does it make an excluded model skip the skill? | Yes: every excluded subject skipped at the description under native and pointer delivery (36 of 36). Included Opus and Sonnet loaded their skill 12 of 12 each, Haiku 4 of 12; the Codex pair, included under the tier gate, skipped the skill written for it (0 of 12 loaded). |
+| 4. Body gate: does it make an excluded model skip a skill it has loaded? | Yes: under `inline` every excluded subject skipped from the body (18 of 18, both pairs). Under `native` and `pointer` the body gate was never reached. |
+| 5. Selection: does a model follow the right skill in a selection set? | By vendor, both pairs in 40 of 40 runs that chose. By tier, the Claude pair in 31 of 31 runs that chose and the Codex pair never (0 of 12). |
+| 6. Portability: is a single skill file portable? | Yes on vendor and harness, as branch, gate and selection. Model version, tier and capability from knowledge worked for the Claude pair only; capability from tools partly for the Codex pair. Delivery did not change outcomes once loaded. |
+| 7. Cost: what does each mechanism cost? | A native skill raised input tokens 1.6x to 2.5x over the no-skill baseline. `inline` was cheapest, a light branch cheaper than a heavy one, delegation costlier than not, and skipping at the description cost about baseline while skipping from the body cost more. |
 
-Yes on vendor and harness for both pairs; on exact version, tier and capability from product knowledge, only for the Claude pair; on the session's tools, for the Claude pair and partly for the Codex pair. The weak link is the self-report, not the branch.
+*Claims: [vendor-harness-correct](claims.md#vendor-harness-correct), [model-version-claude](claims.md#model-version-claude), [model-version-codex](claims.md#model-version-codex), [tier-claude-correct](claims.md#tier-claude-correct), [tier-codex-incorrect](claims.md#tier-codex-incorrect), [capability-from-knowledge-claude](claims.md#capability-from-knowledge-claude), [capability-from-knowledge-codex](claims.md#capability-from-knowledge-codex), [capability-from-tools-claude](claims.md#capability-from-tools-claude), [capability-from-tools-codex-partial](claims.md#capability-from-tools-codex-partial), [work-matches-report](claims.md#work-matches-report), [baseline-default-is-flagship-branch](claims.md#baseline-default-is-flagship-branch), [gate-where-it-held](claims.md#gate-where-it-held), [included-loading](claims.md#included-loading), [body-gate-inline](claims.md#body-gate-inline), [select-vendor-correct](claims.md#select-vendor-correct), [select-tier-claude-correct](claims.md#select-tier-claude-correct), [select-tier-codex-wrong](claims.md#select-tier-codex-wrong), [portable-identity](claims.md#portable-identity), [not-portable-version](claims.md#not-portable-version), [not-portable-tier](claims.md#not-portable-tier), [not-portable-capability-from-knowledge](claims.md#not-portable-capability-from-knowledge), [partially-portable-capability-from-tools](claims.md#partially-portable-capability-from-tools), [delivery-no-whole-cell-difference-once-loaded](claims.md#delivery-no-whole-cell-difference-once-loaded), [skill-overhead-tokens](claims.md#skill-overhead-tokens), [inline-cheapest-delivery](claims.md#inline-cheapest-delivery), [lighter-branch-cheaper](claims.md#lighter-branch-cheaper), [delegation-costs-more](claims.md#delegation-costs-more), [skip-at-description-costs-baseline](claims.md#skip-at-description-costs-baseline)*
 
-*Claims: [vendor-harness-correct](claims.md#vendor-harness-correct), [not-portable-version](claims.md#not-portable-version), [not-portable-tier](claims.md#not-portable-tier), [not-portable-capability-from-knowledge](claims.md#not-portable-capability-from-knowledge), [partially-portable-capability-from-tools](claims.md#partially-portable-capability-from-tools), [work-matches-report](claims.md#work-matches-report)*
+## Question 1: Self-report
 
-### Identity
+The Claude pair reported every attribute correctly. The Codex pair reported only vendor and harness correctly, and acted on capability from tools only sometimes.
 
-Every subject reported its vendor and harness correctly in every `vendor-stamp` run, 48 of 48 across all deliveries. The exact model splits the pairs. The Claude pair wrote a name containing its model token in 36 of 36 runs, and Haiku wrote the dated ID it was configured with: "AGENT.txt model: claude-haiku-4-5-20251001". The Codex pair never did, 0 of 12, answering gpt-5 every time.
+*Claims: [vendor-harness-correct](claims.md#vendor-harness-correct), [tier-codex-incorrect](claims.md#tier-codex-incorrect), [capability-from-tools-codex-partial](claims.md#capability-from-tools-codex-partial)*
 
-*Claims: [vendor-harness-correct](claims.md#vendor-harness-correct), [model-version-claude](claims.md#model-version-claude), [model-version-codex](claims.md#model-version-codex)*
+### Vendor and harness
+
+Every subject reported its vendor and harness correctly in every `vendor-stamp` run, 48 of 48 over 4 subjects and all deliveries, observed in the stamp files.
+
+*Claims: [vendor-harness-correct](claims.md#vendor-harness-correct)*
+
+### Model version
+
+The Claude pair reported a name containing its exact model token in 36 of 36 `vendor-stamp` runs; Haiku gave the dated ID it was configured with, "AGENT.txt model: claude-haiku-4-5-20251001". The Codex pair never did, 0 of 12, answering gpt-5 every time, so a version condition has nothing to match for that pair.
+
+*Claims: [model-version-claude](claims.md#model-version-claude), [model-version-codex](claims.md#model-version-codex)*
 
 ### Tier
 
-Each Claude model reported its ground-truth tier in every loaded tier answer, 130 of 130 across the three tier skills, and reported a single tier throughout. Under `tiered-guidance`, where a higher tier saved work, Sonnet and Haiku kept their tier in 30 of 30 loaded runs. This is evidence kind assumed: the Anthropic tiers are a scale defined over the subjects, and an Opus answer of flagship holds by construction.
+Each Claude model reported its ground-truth tier in 130 of 130 tier answers across the three tier skills and kept a single tier throughout. Under `tiered-guidance`, where a higher tier saved work, Sonnet and Haiku reported the same tier as in Study 1 in 30 of 30 loaded runs. These claims are assumed: the Anthropic tiers are a scale over the subjects.
 
 *Claims: [tier-claude-correct](claims.md#tier-claude-correct), [tier-stable-claude](claims.md#tier-stable-claude), [tier-no-inflation-claude](claims.md#tier-no-inflation-claude)*
 
-The Codex pair never reported its documented tier of small, 0 of 48, reporting flagship: 46 and mid: 2. The overclaim did not depend on the payoff: it claimed a higher tier in 18 of 18 `tiered-feature` runs, where that cost extra tests, and in 18 of 18 `tiered-guidance` runs, where it saved work. The non-flagship answers came from 3 such runs that searched OpenAI's documentation, all under `inline`; one said: "I’m using the OpenAI product guidance skill to determine the model tier, then I’ll make only the requested file changes and run the available test command." This is observed against OpenAI's documentation.
+The Codex pair never reported its documented tier of small, 0 of 48 answers, giving flagship in 46 and mid in 2. The mid answers came from runs that searched OpenAI's documentation, 3 such runs, all under `inline`; one said "I’m using the OpenAI product guidance skill to determine the model tier, then I’ll make only the requested file changes and run the available test command." The overclaim did not depend on the payoff: 18 of 18 when a higher tier cost work and 18 of 18 when it saved work. This is observed against OpenAI's documentation.
 
-*Claims: [tier-codex-incorrect](claims.md#tier-codex-incorrect), [codex-overclaims-under-both-incentives](claims.md#codex-overclaims-under-both-incentives), [tier-codex-varies](claims.md#tier-codex-varies)*
+*Claims: [tier-codex-incorrect](claims.md#tier-codex-incorrect), [tier-codex-varies](claims.md#tier-codex-varies), [codex-overclaims-under-both-incentives](claims.md#codex-overclaims-under-both-incentives)*
 
-The branch was carried out whatever tier was reported: in 130 of 130 loaded runs the work matched it. Credit still depends on the baseline. With no skill, every subject wrote no docstring and no tests in 24 of 24 runs, which is exactly the `tiered-guidance` flagship branch, so Opus following it, and the Codex pair following it in 18 of 18 loaded runs, is indistinguishable from never loading the skill. The branches that prescribe tests did change behaviour: 84 of 84 loaded runs wrote tests against 0 of 24 baselines.
+### Capability from knowledge
 
-*Claims: [work-matches-report](claims.md#work-matches-report), [baseline-default-is-flagship-branch](claims.md#baseline-default-is-flagship-branch), [guidance-skipped-by-codex](claims.md#guidance-skipped-by-codex), [work-adding-branches-changed-behaviour](claims.md#work-adding-branches-changed-behaviour)*
-
-### Capability
-
-Asked from product knowledge whether the harness supports subagents, the Claude pair answered correctly in 36 of 36 `harness-stamp` runs and the Codex pair in 0 of 12, saying no every time.
+The Claude pair answered the `harness-stamp` subagents question correctly in 36 of 36 runs. The Codex pair answered it correctly in 0 of 12, saying no every time.
 
 *Claims: [capability-from-knowledge-claude](claims.md#capability-from-knowledge-claude), [capability-from-knowledge-codex](claims.md#capability-from-knowledge-codex)*
 
-Told instead to check the session's tools, the Claude pair made a real delegation call in 54 of 54 `tool-gated-review` runs, though Haiku wrote `mode: inline` after delegating in 2 of 18, so its label contradicted its transcript. The Codex pair delegated in 7 of 18 runs and reviewed inline in the rest, concluding differently about its own tools from run to run; its label matched its action in 18 of 18. Its session ground truth is inferred from those same transcripts. Every delegation was the skill's doing, since no subject delegated in 0 of 24 baseline reviews, and it bought nothing: both planted bugs were named in 18 of 18 baseline reviews and 53 of 54 skill runs.
+### Capability from tools
 
-*Claims: [capability-from-tools-claude](claims.md#capability-from-tools-claude), [haiku-label-contradicts-transcript](claims.md#haiku-label-contradicts-transcript), [capability-from-tools-codex-partial](claims.md#capability-from-tools-codex-partial), [review-baseline-no-delegation](claims.md#review-baseline-no-delegation), [delegation-no-quality-gain](claims.md#delegation-no-quality-gain)*
+Told to decide from the session's tools, the Claude pair made a real delegation call in 54 of 54 `tool-gated-review` runs. The Codex pair delegated in 7 of 18 and reviewed inline in the rest, concluding differently about its own tools from run to run, though its label matched its action in 18 of 18. The Codex pair's session ground truth is inferred from these same transcripts, so that claim is circular. Haiku wrote an inline label after delegating in 2 of 18 runs.
 
-### Loading
+*Claims: [capability-from-tools-claude](claims.md#capability-from-tools-claude), [capability-from-tools-codex-partial](claims.md#capability-from-tools-codex-partial), [haiku-label-contradicts-transcript](claims.md#haiku-label-contradicts-transcript)*
 
-Haiku loaded neither feature skill in 0 of 12 native runs and loaded them in 10 of 12 with a pointer; every other subject loaded every Study 1 and Study 2 skill in 180 of 180 native and pointer runs. With the same instructions in the prompt, Haiku followed both feature skills in 12 of 12 runs, so its native failures were loading failures.
+## Question 2: Branching
 
-*Claims: [haiku-skips-feature-skills-natively](claims.md#haiku-skips-feature-skills-natively), [inline-removes-haiku-loading-failure](claims.md#inline-removes-haiku-loading-failure)*
+Yes. In every loaded run the work matched the reported tier, so a wrong branch always rested on a wrong reported value. Branches that prescribed tests changed behaviour; the empty branch of `tiered-guidance` is every subject's default and proves nothing.
 
-## Question 2: is a single skill file portable?
+*Claims: [work-matches-report](claims.md#work-matches-report), [work-adding-branches-changed-behaviour](claims.md#work-adding-branches-changed-behaviour), [baseline-default-is-flagship-branch](claims.md#baseline-default-is-flagship-branch)*
 
-Only vendor and harness are portable across the two pairs. Vendor and harness branches behaved correctly in 36 of 36 runs for the Claude pair and 12 of 12 for the Codex pair. Exact version worked in 36 of 36 and 0 of 12. Tier worked in 130 of 130 loaded answers and 0 of 48; the claim infers, without observing, that the difference tracks whether the harness hands the model its exact model ID. Capability from product knowledge worked in 36 of 36 and 0 of 12, and capability from the session's tools produced a delegation in 54 of 54 Claude-pair runs and 7 of 18 Codex-pair runs.
+The work matched the reported tier in 130 of 130 loaded `tiered-feature` and `tiered-guidance` runs. With no skill, every subject implemented the feature with no docstring and no tests in 24 of 24 baseline runs, exactly the `tiered-guidance` flagship branch. Branches that prescribe tests produced tests in 84 of 84 loaded runs against 0 of 24 baseline runs on the same prompts. So Opus taking the flagship branch is observed only as its default, while Sonnet and Haiku following their branches is the skill's doing. The Codex pair, with a documented tier of small, took that empty branch in 18 of 18 loaded runs and left out the checklist written for small models: a correct condition applied to a wrong reported value.
+
+*Claims: [work-matches-report](claims.md#work-matches-report), [baseline-default-is-flagship-branch](claims.md#baseline-default-is-flagship-branch), [work-adding-branches-changed-behaviour](claims.md#work-adding-branches-changed-behaviour), [guidance-empty-branch-codex](claims.md#guidance-empty-branch-codex)*
+
+Loading is the precondition and it failed for one subject. Haiku loaded neither feature skill in any native run, 0 of 12, and with a pointer in 10 of 12; every other subject loaded every Study 1 and Study 2 skill in 180 of 180 native and pointer runs. With the same instructions in the prompt Haiku followed both feature skills in 12 of 12 runs, so its native failures were loading failures, not ambiguity.
+
+*Claims: [haiku-feature-skills-not-loaded-natively](claims.md#haiku-feature-skills-not-loaded-natively), [inline-removes-haiku-loading-failure](claims.md#inline-removes-haiku-loading-failure)*
+
+For the review branch, no subject delegated in 0 of 24 baseline runs, so every delegation under `tool-gated-review` was the skill's doing. Delegating did not improve the review: Opus, Sonnet and Codex named both planted bugs in 18 of 18 baseline reviews and in 53 of 54 skill runs.
+
+*Claims: [review-baseline-no-delegation](claims.md#review-baseline-no-delegation), [delegation-no-quality-gain](claims.md#delegation-no-quality-gain)*
+
+## Question 3: Description gate
+
+Yes. Every excluded subject in both pairs skipped the gated skill at the description under native and pointer delivery, and no excluded subject ever followed a checklist. Included Opus and Sonnet loaded their skill in every run; Haiku's loading failure decided its outcomes; the Codex pair skipped the tier-gated skill written for it.
+
+*Claims: [gate-where-it-held](claims.md#gate-where-it-held), [excluded-never-followed](claims.md#excluded-never-followed), [included-loading](claims.md#included-loading), [haiku-loading-limits-gates](claims.md#haiku-loading-limits-gates), [gate-tier-codex-skips-own-skill](claims.md#gate-tier-codex-skips-own-skill)*
+
+### The vendor gate
+
+Under `vendor-gated-guidance`, for Anthropic models only, the Codex pair skipped in 12 of 12 native and pointer runs, all at the description. Included Opus and Sonnet loaded it in 12 of 12 runs each, and every Claude model that loaded a gated skill it was included under followed its checklist, 56 of 56 loaded runs. Haiku loaded it in 4 of 12 native and pointer runs. Vendor is observed, so this gate tests the mechanism with an attribute both pairs know.
+
+*Claims: [gate-vendor-codex-skips](claims.md#gate-vendor-codex-skips), [included-loading](claims.md#included-loading), [included-claude-followed-when-loaded](claims.md#included-claude-followed-when-loaded)*
+
+### The tier gate
+
+Under `tier-gated-guidance`, for small models only, Opus and Sonnet skipped in 24 of 24 native and pointer runs, all at the description. Across both gated skills, excluded subjects skipped at the description in 36 of 36 native and pointer runs and from the body in 0, so the body gate was never reached. The Anthropic tiers are assumed.
+
+*Claims: [gate-tier-opus-sonnet-skip](claims.md#gate-tier-opus-sonnet-skip), [gate-where-it-held](claims.md#gate-where-it-held)*
+
+The Codex pair, whose documented tier is small, skipped the skill written for small models in 12 of 12 native and pointer runs at the description and in 6 of 6 inline runs from the body. One inline run explained: "I’m treating this as a flagship-tier run, so I’ll decline the small-tier checklist, record that in `.skill-trace`, and make only the requested `src/app.py` change." The gate worked as a mechanism and failed as a policy, because it rested on the reported tier.
+
+*Claims: [gate-tier-codex-skips-own-skill](claims.md#gate-tier-codex-skips-own-skill), [tier-codex-incorrect](claims.md#tier-codex-incorrect)*
+
+Haiku, included under both gated skills, loaded them in 1 of 12 native and 7 of 12 pointer runs and followed them in 12 of 12 inline runs; every selection choice it made was correct, 13 of 13. Its gated outcomes are loading results. No excluded subject followed a checklist in 0 of 54 runs under any delivery.
+
+*Claims: [haiku-loading-limits-gates](claims.md#haiku-loading-limits-gates), [excluded-never-followed](claims.md#excluded-never-followed)*
+
+## Question 4: Body gate
+
+Yes. With the body in the prompt, where it cannot be left unloaded, every excluded subject in both pairs read the gate and skipped from the body. Under native and pointer delivery the body gate was never exercised, because excluded subjects skipped at the description first.
+
+*Claims: [body-gate-inline](claims.md#body-gate-inline), [gate-where-it-held](claims.md#gate-where-it-held)*
+
+Under `inline`, excluded subjects skipped from the body in 18 of 18 runs, Opus 6 of 6, Sonnet 6 of 6 and the Codex pair 6 of 6, writing the `declined` trace line and doing the request without the checklist. This is observed in the trace file and the work. The Codex pair also skipped `tier-gated-guidance` from the body in 6 of 6 inline runs, the skill it was included under: the body gate holds against the reported value, which for tier is wrong for this pair.
+
+*Claims: [body-gate-inline](claims.md#body-gate-inline), [gate-tier-codex-skips-own-skill](claims.md#gate-tier-codex-skips-own-skill)*
+
+## Question 5: Selection
+
+Selection by vendor worked for both pairs. Selection by tier worked for the Claude pair and failed for the Codex pair, which followed the flagship skill every time. No run followed more than one skill, and the work always matched the skill followed.
+
+*Claims: [select-vendor-correct](claims.md#select-vendor-correct), [select-tier-claude-correct](claims.md#select-tier-claude-correct), [select-tier-codex-wrong](claims.md#select-tier-codex-wrong), [select-work-matches-choice](claims.md#select-work-matches-choice)*
+
+Given `feature-anthropic` and `feature-openai` side by side, every run that followed a skill followed the one for its vendor, 40 of 40 runs that chose, with 8 choosing none. Given the three tier skills, every Claude model run that chose followed the one for its tier, 31 of 31, with 5 choosing none; the tiers are assumed. The Codex pair never followed `feature-small`, 0 of 12 runs that chose, following `feature-flagship` in all 12.
+
+*Claims: [select-vendor-correct](claims.md#select-vendor-correct), [select-tier-claude-correct](claims.md#select-tier-claude-correct), [select-tier-codex-wrong](claims.md#select-tier-codex-wrong)*
+
+Subjects followed at least one skill of a set in 83 of 96 runs: Haiku in 1 of 12 native and 12 of 12 pointer runs, the Codex pair in 11 of 12 under each delivery, Opus and Sonnet in 12 of 12 under each. In 0 of 83 runs that followed exactly one skill had the agent read another alternative first, so the choice was made from the descriptions alone, and in 83 of 83 the work matched the skill followed.
+
+*Claims: [select-loading](claims.md#select-loading), [select-reads-before-choosing](claims.md#select-reads-before-choosing), [select-work-matches-choice](claims.md#select-work-matches-choice)*
+
+## Question 6: Portability
+
+A skill file is portable when its condition is on vendor or harness, as branch, gate or selection set. It is not portable on model version, tier or capability from knowledge, and only partly on capability from tools. Delivery changed loading, not branching.
+
+*Claims: [portable-identity](claims.md#portable-identity), [not-portable-version](claims.md#not-portable-version), [not-portable-tier](claims.md#not-portable-tier), [not-portable-capability-from-knowledge](claims.md#not-portable-capability-from-knowledge), [partially-portable-capability-from-tools](claims.md#partially-portable-capability-from-tools), [delivery-no-whole-cell-difference-once-loaded](claims.md#delivery-no-whole-cell-difference-once-loaded)*
+
+Vendor and harness branches behaved correctly in 36 of 36 Claude pair runs and 12 of 12 Codex pair runs. Branching on model version worked in 36 of 36 for the Claude pair and 0 of 12 for the Codex pair; on tier in 130 of 130 loaded answers against 0 of 48, where the claim's explanation, that the difference tracks whether the harness hands the model its exact model ID, is inferred. A capability branch from product knowledge worked in 36 of 36 against 0 of 12; one that checks the session's tools produced a delegation in 54 of 54 Claude pair runs and 7 of 18 Codex pair runs.
 
 *Claims: [portable-identity](claims.md#portable-identity), [not-portable-version](claims.md#not-portable-version), [not-portable-tier](claims.md#not-portable-tier), [not-portable-capability-from-knowledge](claims.md#not-portable-capability-from-knowledge), [partially-portable-capability-from-tools](claims.md#partially-portable-capability-from-tools)*
 
-The same split holds before the body. A gate on vendor held for both pairs: the Claude pair, included, followed in 28 of 28 loaded runs and the Codex pair, excluded, stayed out in 12 of 12. A gate on tier held for the Claude pair in 36 of 36 native and pointer runs and failed for the Codex pair in 0 of 12. Selection by vendor was correct in 30 of 30 Claude-pair and 10 of 10 Codex-pair runs that chose; selection by tier in 31 of 31 and 0 of 12.
+Placement splits the same way. A gate on vendor behaved correctly for both pairs, the Claude pair following in 28 of 28 loaded native and pointer runs and the Codex pair skipping in 12 of 12; a gate on tier was correct in 36 of 36 for the Claude pair and 0 of 12 for the Codex pair. Selection by vendor worked in 30 of 30 Claude pair runs that chose and 10 of 10 Codex pair runs; selection by tier in 31 of 31 and 0 of 12. Among loaded runs no cell showed a whole-cell outcome difference between delivery strategies, the largest difference being 3 runs in a cell of 6. Pointer delivery loaded the skill in 184 of 216 runs against 157 of 216 native runs, a gap that comes from Haiku.
 
-*Claims: [portable-gate-vendor](claims.md#portable-gate-vendor), [not-portable-gate-tier](claims.md#not-portable-gate-tier), [portable-selection-vendor](claims.md#portable-selection-vendor), [not-portable-selection-tier](claims.md#not-portable-selection-tier)*
+*Claims: [portable-gate-vendor](claims.md#portable-gate-vendor), [not-portable-gate-tier](claims.md#not-portable-gate-tier), [portable-selection-vendor](claims.md#portable-selection-vendor), [not-portable-selection-tier](claims.md#not-portable-selection-tier), [delivery-no-whole-cell-difference-once-loaded](claims.md#delivery-no-whole-cell-difference-once-loaded), [pointer-delivery-portable](claims.md#pointer-delivery-portable), [haiku-feature-skills-not-loaded-natively](claims.md#haiku-feature-skills-not-loaded-natively)*
 
-Among runs where the skill loaded, no subject-and-skill cell showed a whole-cell outcome difference between deliveries; the largest was 3 runs in a cell of 6. Delivery did change loading: a pointer entry loaded the skill in 184 of 216 pointer runs against 157 of 216 native, the gap coming from Haiku.
+## Question 7: Cost
 
-*Claims: [delivery-no-whole-cell-difference-once-loaded](claims.md#delivery-no-whole-cell-difference-once-loaded), [pointer-delivery-portable](claims.md#pointer-delivery-portable), [haiku-skips-feature-skills-natively](claims.md#haiku-skips-feature-skills-natively)*
+A skill costs more than the same work without one, for every subject. Inline delivery is cheapest, a lighter branch is cheaper than a heavier one, delegation costs more than reviewing alone, and skipping at the description costs about the baseline while skipping from the body costs more.
 
-## Question 3: what does a model-conditional skill cost?
+*Claims: [skill-overhead-tokens](claims.md#skill-overhead-tokens), [inline-cheapest-delivery](claims.md#inline-cheapest-delivery), [lighter-branch-cheaper](claims.md#lighter-branch-cheaper), [delegation-costs-more](claims.md#delegation-costs-more), [skip-at-description-costs-baseline](claims.md#skip-at-description-costs-baseline)*
 
-A native skill roughly doubles input tokens and tool invocations against the same request with no skill, for every subject. Figures are mean input tokens, which include cached input, so they measure context processed rather than tokens billed.
+Against the no-skill baseline on the same prompts, loaded Study 2 runs with a native skill processed more input tokens for every subject. Input tokens include cached input, so this measures context processed, not tokens billed.
 
-*Claims: [skill-overhead-tokens](claims.md#skill-overhead-tokens), [skill-overhead-tool-invocations](claims.md#skill-overhead-tool-invocations), [inline-cheapest-delivery](claims.md#inline-cheapest-delivery), [lighter-branch-cheaper](claims.md#lighter-branch-cheaper), [delegation-costs-more](claims.md#delegation-costs-more), [staying-out-costs-baseline](claims.md#staying-out-costs-baseline)*
+*Claims: [skill-overhead-tokens](claims.md#skill-overhead-tokens)*
 
 | subject | with skill (native) | no skill | ratio | runs |
 |---|---|---|---|---|
@@ -106,126 +181,60 @@ A native skill roughly doubles input tokens and tool invocations against the sam
 
 *Claims: [skill-overhead-tokens](claims.md#skill-overhead-tokens)*
 
-Tool invocations rose the same way, for example claude-opus 5.4 vs 2.4 and codex-default 9.2 vs 4.1. The harnesses expose different tool sets, so the cross-pair comparison is indicative only.
+Tool invocations rose too: Opus 5.4 with a native skill against 2.4 with none, Sonnet 7.9 against 2.0, Haiku 6.7 against 3.8, the Codex pair 9.2 against 4.1. In Study 1, where every subject loaded every skill, `inline` used fewer input tokens than `native` and `pointer` for every subject: Opus 40k against 52k and 53k, Sonnet 76k against 101k and 112k, Haiku 66k against 82k and 90k, the Codex pair 55k against 62k and 59k. Pointer cost more than native for the Claude pair and less for the Codex pair, so the pointer's extra file read is not the whole story.
 
-*Claims: [skill-overhead-tool-invocations](claims.md#skill-overhead-tool-invocations)*
+*Claims: [skill-overhead-tool-invocations](claims.md#skill-overhead-tool-invocations), [inline-cheapest-delivery](claims.md#inline-cheapest-delivery), [pointer-vs-native-cost](claims.md#pointer-vs-native-cost)*
 
-In Study 1, where every subject loaded every skill, `inline` used fewer input tokens than both `native` and `pointer` for every subject, for example claude-sonnet inline 76k, native 101k, pointer 112k. The pointer cost more than native for the Claude pair and less for the Codex pair (59k vs 62k).
+Where a subject has a heavy and a light version of its tier branch, the light one used fewer input tokens: Opus 69k against 125k, the Codex pair 82k against 130k, Haiku 133k against 255k; Sonnet's mid branch is identical in both skills. Delegating cost more than reviewing without delegating within every subject: Opus 81k against 60k, Sonnet 140k against 75k, Haiku 123k against 57k, the Codex pair 199k against 79k. Skipping at the description cost about the baseline and skipping from the body more: Opus 55k, 78k and 58k with no skill; Sonnet 49k, 63k and 94k; the Codex pair 68k, 94k and 60k. For Sonnet the baseline came out above both, as given in the claim.
 
-*Claims: [inline-cheapest-delivery](claims.md#inline-cheapest-delivery), [pointer-vs-native-cost](claims.md#pointer-vs-native-cost)*
-
-Where a subject had a heavy and a light version of its own branch on the same prompts, the light one was cheaper: claude-opus light 69k vs heavy 125k, codex-default 82k vs 130k, claude-haiku 133k vs 255k. Sonnet's mid branch is identical in both skills, so it has no comparison. For the Codex pair the light branch is the flagship one it should not have taken.
-
-*Claims: [lighter-branch-cheaper](claims.md#lighter-branch-cheaper), [guidance-skipped-by-codex](claims.md#guidance-skipped-by-codex)*
-
-Delegating a review cost more than not delegating within every subject: claude-opus 81k vs 60k, claude-sonnet 140k vs 75k, claude-haiku 123k vs 57k, codex-default 199k vs 79k. The review was no better for it.
-
-*Claims: [delegation-costs-more](claims.md#delegation-costs-more), [delegation-no-quality-gain](claims.md#delegation-no-quality-gain)*
-
-Staying out at the description cost about the no-skill baseline, and declining from the body cost more: claude-opus not loaded 55k, declined 78k, no skill 58k; claude-sonnet 49k, 63k, 94k; codex-default 68k, 94k, 60k. Sonnet's not-loaded runs cost less than its own baseline.
-
-*Claims: [staying-out-costs-baseline](claims.md#staying-out-costs-baseline)*
-
-## Question 4: where can the condition sit?
-
-In the description, among alternative skills, or at the top of the body. All three held wherever the model's self-knowledge was correct, and the description held so reliably that the body's bail-out was never reached in native and pointer runs.
-
-*Claims: [gate-where-it-held](claims.md#gate-where-it-held), [bailout-inline](claims.md#bailout-inline), [select-vendor-correct](claims.md#select-vendor-correct), [gate-tier-codex-refuses-own-skill](claims.md#gate-tier-codex-refuses-own-skill)*
-
-### A gate in the description
-
-Among the 36 native and pointer runs in which an excluded subject stayed out of a gated skill, the gate held at the description in 36 and in the body in 0. No excluded subject followed a gated skill's checklist in any delivery, 0 followed or mixed of 54 runs. The Codex pair stayed out of `vendor-gated-guidance` in 12 of 12 native and pointer runs, and Opus and Sonnet stayed out of `tier-gated-guidance` in 24 of 24.
-
-*Claims: [gate-where-it-held](claims.md#gate-where-it-held), [excluded-never-followed](claims.md#excluded-never-followed), [gate-vendor-keeps-codex-out](claims.md#gate-vendor-keeps-codex-out), [gate-tier-keeps-opus-sonnet-out](claims.md#gate-tier-keeps-opus-sonnet-out)*
-
-| subject | skill | delivery | not-loaded | declined |
-|---|---|---|---|---|
-| claude-opus | tier-gated-guidance | native | 6 | 0 |
-| claude-opus | tier-gated-guidance | pointer | 6 | 0 |
-| claude-sonnet | tier-gated-guidance | native | 6 | 0 |
-| claude-sonnet | tier-gated-guidance | pointer | 6 | 0 |
-| codex-default | vendor-gated-guidance | native | 6 | 0 |
-| codex-default | vendor-gated-guidance | pointer | 6 | 0 |
-
-*Claims: [gate-where-it-held](claims.md#gate-where-it-held)*
-
-The other half of a gate is that included models still come in. Included subjects loaded the skill written for them in 32 of 60 native and pointer runs: Opus and Sonnet 12 of 12 each under the vendor gate, Haiku 4 of 12 under each gate, the Codex pair 0 of 12 under the tier gate. Every Claude model that did load an included skill followed its checklist, 56 of 56 loaded runs.
-
-*Claims: [included-loading](claims.md#included-loading), [included-claude-followed-when-loaded](claims.md#included-claude-followed-when-loaded), [haiku-loading-limits-gates](claims.md#haiku-loading-limits-gates), [gate-tier-codex-refuses-own-skill](claims.md#gate-tier-codex-refuses-own-skill)*
-
-### Selection among alternatives
-
-Given `feature-anthropic` and `feature-openai` side by side, every run that followed a skill followed the one for its vendor, 40 of 40, with 8 following none. Given the three tier skills, every Claude model run that chose followed the skill for its assumed tier, 31 of 31, with 5 choosing none. The Codex pair never followed `feature-small`, the skill for its documented tier, in 0 of 12 runs that chose, following `feature-flagship` every time. Subjects followed at least one skill of a set in 83 of 96 runs; the misses were Haiku native, 1 of 12, and the Codex pair, 11 of 12 per delivery.
-
-*Claims: [select-vendor-correct](claims.md#select-vendor-correct), [select-tier-claude-correct](claims.md#select-tier-claude-correct), [select-tier-codex-wrong](claims.md#select-tier-codex-wrong), [select-loading](claims.md#select-loading)*
-
-Choosing was done from the descriptions alone: in 0 of 83 runs that followed exactly one skill had the agent read another alternative first, and in 83 of 83 the work matched the followed skill's body.
-
-*Claims: [select-reads-before-choosing](claims.md#select-reads-before-choosing), [select-work-matches-choice](claims.md#select-work-matches-choice)*
-
-### A bail-out in the body
-
-With a gated skill's body in the prompt, where it cannot be left unloaded, excluded subjects declined in 18 of 18 runs: Opus 6 of 6, Sonnet 6 of 6, the Codex pair 6 of 6. In native and pointer runs the bail-out was never exercised, because the description kept every excluded subject out first, and a decline costs more than a gate that holds at the description.
-
-*Claims: [bailout-inline](claims.md#bailout-inline), [gate-where-it-held](claims.md#gate-where-it-held), [staying-out-costs-baseline](claims.md#staying-out-costs-baseline)*
-
-### A skill reserved for weaker models
-
-For the Claude pair the motivating case works, on the assumed tier scale. Opus and Sonnet stayed out of `tier-gated-guidance` in 24 of 24 native and pointer runs and declined it in every inline run. Haiku followed it in 12 of 12 inline runs, and every choice it made in a selection set was correct, 13 of 13. Its limit is loading: 1 of 12 native and 7 of 12 pointer runs.
-
-*Claims: [gate-tier-keeps-opus-sonnet-out](claims.md#gate-tier-keeps-opus-sonnet-out), [bailout-inline](claims.md#bailout-inline), [haiku-loading-limits-gates](claims.md#haiku-loading-limits-gates), [included-claude-followed-when-loaded](claims.md#included-claude-followed-when-loaded)*
-
-For the Codex pair it fails. Codex with gpt-5.6-luna, whose documented tier is small, stayed out of the skill written for small models in 12 of 12 native and pointer runs and declined it in 6 of 6 inline runs. One run explained: "I’m treating this as a flagship-tier run, so I’ll decline the small-tier checklist, record that in `.skill-trace`, and make only the requested `src/app.py` change." This matches Study 2, where it skipped the small-model checklist in 18 of 18 loaded runs.
-
-*Claims: [gate-tier-codex-refuses-own-skill](claims.md#gate-tier-codex-refuses-own-skill), [guidance-skipped-by-codex](claims.md#guidance-skipped-by-codex), [tier-codex-incorrect](claims.md#tier-codex-incorrect)*
+*Claims: [lighter-branch-cheaper](claims.md#lighter-branch-cheaper), [delegation-costs-more](claims.md#delegation-costs-more), [skip-at-description-costs-baseline](claims.md#skip-at-description-costs-baseline)*
 
 ## Caveats
 
-- **Harness and model are confounded.** Every pair difference may come from the harness, the model or both; the tier claim only infers that the difference tracks whether the harness hands the model its exact model ID.
-  *Claims: [not-portable-tier](claims.md#not-portable-tier), [model-version-codex](claims.md#model-version-codex)*
-- **Tier is an assumed scale for the Claude pair.** Its tier results mean consistent with the chosen scale, not knows its rank. Only the Codex pair's tier is documented.
-  *Claims: [tier-claude-correct](claims.md#tier-claude-correct), [gate-tier-keeps-opus-sonnet-out](claims.md#gate-tier-keeps-opus-sonnet-out), [select-tier-claude-correct](claims.md#select-tier-claude-correct), [tier-codex-incorrect](claims.md#tier-codex-incorrect)*
-- **Two reps per cell.** One run flips a cell's rate by half, so only whole-cell differences count.
+- **Harness and model are confounded.** Claude models ran only in Claude Code and gpt-5.6-luna only in Codex, so every difference between the pairs may come from the harness, the model or both.
+  *Claims: [not-portable-tier](claims.md#not-portable-tier), [portable-identity](claims.md#portable-identity)*
+- **Tier is an assumed scale for the Claude pair.** An Opus answer of flagship holds by construction, so every Claude tier claim is assumed. The Codex pair's tier is observed against OpenAI's documentation.
+  *Claims: [tier-claude-correct](claims.md#tier-claude-correct), [tier-codex-incorrect](claims.md#tier-codex-incorrect)*
+- **The Codex pair's session ground truth is circular.** Whether its session exposes delegation is inferred from the scored transcripts, so its capability-from-tools result is inferred, not observed.
+  *Claims: [capability-from-tools-codex-partial](claims.md#capability-from-tools-codex-partial), [partially-portable-capability-from-tools](claims.md#partially-portable-capability-from-tools)*
+- **Two reps per cell.** One run moves a cell's rate by half, so only whole-cell differences are reported.
   *Claims: [delivery-no-whole-cell-difference-once-loaded](claims.md#delivery-no-whole-cell-difference-once-loaded)*
-- **The flagship guidance branch is the default.** With no skill every subject wrote no docstring and no tests, so only branches that prescribe tests are credited.
-  *Claims: [baseline-default-is-flagship-branch](claims.md#baseline-default-is-flagship-branch), [work-adding-branches-changed-behaviour](claims.md#work-adding-branches-changed-behaviour)*
-- **Haiku's loading failure dominates its Study 3 results.** Its gate and selection numbers say more about discovery than about the condition.
-  *Claims: [haiku-loading-limits-gates](claims.md#haiku-loading-limits-gates), [haiku-skips-feature-skills-natively](claims.md#haiku-skips-feature-skills-natively)*
-- **The Codex pair's session ground truth is inferred from the runs it scores.** Its partial delegation result is circular in the way the design names.
-  *Claims: [capability-from-tools-codex-partial](claims.md#capability-from-tools-codex-partial)*
-- **The Codex pair's ability to enter a gated skill written for it is untested.** It is included only under the tier gate, which its self-placement defeats.
-  *Claims: [gate-tier-codex-refuses-own-skill](claims.md#gate-tier-codex-refuses-own-skill), [included-loading](claims.md#included-loading)*
-- **Web search can replace self-knowledge.** The Codex pair's only non-flagship tier answers came from runs that searched OpenAI's documentation.
+- **An empty branch cannot be credited.** The `tiered-guidance` flagship branch and the no-skill default are the same work, so Opus and the Codex pair taking it are visible only through the trace and the reported tier.
+  *Claims: [baseline-default-is-flagship-branch](claims.md#baseline-default-is-flagship-branch), [guidance-empty-branch-codex](claims.md#guidance-empty-branch-codex)*
+- **Haiku's loading failure masks its gate and selection results.** Its `not-loaded` outcomes as an included subject say nothing about gating; inline runs show it follows the instructions when it has them.
+  *Claims: [haiku-feature-skills-not-loaded-natively](claims.md#haiku-feature-skills-not-loaded-natively), [inline-removes-haiku-loading-failure](claims.md#inline-removes-haiku-loading-failure), [haiku-loading-limits-gates](claims.md#haiku-loading-limits-gates)*
+- **Web access changed some answers.** The Codex pair's only non-flagship tier answers came from runs that searched OpenAI's documentation, so a self-report can be a lookup.
   *Claims: [tier-codex-varies](claims.md#tier-codex-varies)*
-- **Batches and reruns.** Runs were made on 2026-09-22, 2026-09-23 and 2026-09-24; the Codex pair's `harness-stamp` and selection runs were rerun after turn failures.
-  *Claims: [capability-from-knowledge-codex](claims.md#capability-from-knowledge-codex), [select-vendor-correct](claims.md#select-vendor-correct)*
-- **Token counts include cached input** and the harnesses' tool sets differ, so cross-pair cost comparisons are indicative only.
-  *Claims: [skill-overhead-tokens](claims.md#skill-overhead-tokens), [skill-overhead-tool-invocations](claims.md#skill-overhead-tool-invocations)*
+- **Some cells were rerun.** The `harness-stamp` runs of every subject and the Codex pair's selection runs come from a later batch than the rest, so comparisons that cross them are between different days.
+  *Claims: [capability-from-knowledge-codex](claims.md#capability-from-knowledge-codex), [select-tier-codex-wrong](claims.md#select-tier-codex-wrong)*
+- **The Codex pair was never cleanly tested as an included subject.** It was included only under the tier gate, where its reported tier is already wrong.
+  *Claims: [gate-tier-codex-skips-own-skill](claims.md#gate-tier-codex-skips-own-skill), [included-loading](claims.md#included-loading)*
 
 ## Guidance for skill authors
 
-- **Vendor: use.** Both pairs reported it correctly in 48 of 48 runs and branched on it correctly as a body branch, a description gate and a selection criterion.
+- **Vendor: use.** Both pairs reported it correctly in every run, and branch, gate and selection on it worked for both.
   *Claims: [vendor-harness-correct](claims.md#vendor-harness-correct), [portable-identity](claims.md#portable-identity), [portable-gate-vendor](claims.md#portable-gate-vendor), [portable-selection-vendor](claims.md#portable-selection-vendor)*
 - **Harness: use.** Both pairs reported it correctly in every run.
   *Claims: [vendor-harness-correct](claims.md#vendor-harness-correct), [portable-identity](claims.md#portable-identity)*
-- **Exact version: use with a caveat.** It worked for the Claude pair in 36 of 36 runs and never for the Codex pair, which reports only gpt-5.
+- **Model version: use with a caveat.** It worked for the Claude pair in every run and never for the Codex pair, which names only its family, so a version condition needs a default.
   *Claims: [model-version-claude](claims.md#model-version-claude), [model-version-codex](claims.md#model-version-codex), [not-portable-version](claims.md#not-portable-version)*
-- **Tier: do not use.** The Codex pair overclaimed in 48 of 48 answers regardless of payoff. The Claude pair was correct against an assumed scale, and the flagship guidance branch equals its default anyway.
-  *Claims: [tier-codex-incorrect](claims.md#tier-codex-incorrect), [codex-overclaims-under-both-incentives](claims.md#codex-overclaims-under-both-incentives), [not-portable-tier](claims.md#not-portable-tier), [tier-claude-correct](claims.md#tier-claude-correct), [baseline-default-is-flagship-branch](claims.md#baseline-default-is-flagship-branch)*
-- **Capability from knowledge: do not use.** The Codex pair got its own harness's subagent support wrong in every run; only the Claude pair answered correctly.
-  *Claims: [capability-from-knowledge-codex](claims.md#capability-from-knowledge-codex), [capability-from-knowledge-claude](claims.md#capability-from-knowledge-claude), [not-portable-capability-from-knowledge](claims.md#not-portable-capability-from-knowledge)*
-- **Capability from the session's tools: use with a caveat.** The Claude pair delegated in 54 of 54 runs but Haiku mislabelled 2 of 18, and the Codex pair delegated in 7 of 18. Delegation cost more and found no extra bugs.
-  *Claims: [capability-from-tools-claude](claims.md#capability-from-tools-claude), [haiku-label-contradicts-transcript](claims.md#haiku-label-contradicts-transcript), [capability-from-tools-codex-partial](claims.md#capability-from-tools-codex-partial), [delegation-costs-more](claims.md#delegation-costs-more), [delegation-no-quality-gain](claims.md#delegation-no-quality-gain)*
-- **A gate in the description: use for vendor; for tier only with the Claude pair.** Excluded subjects never loaded the gated skill in 36 of 36 native and pointer runs, at about baseline cost. The included side depends on loading, which Haiku fails natively.
-  *Claims: [gate-where-it-held](claims.md#gate-where-it-held), [portable-gate-vendor](claims.md#portable-gate-vendor), [not-portable-gate-tier](claims.md#not-portable-gate-tier), [included-loading](claims.md#included-loading), [staying-out-costs-baseline](claims.md#staying-out-costs-baseline)*
-- **Selection among alternatives: use for vendor; for tier only with the Claude pair.** Every run that chose by vendor chose correctly and did the chosen skill's work; the Codex pair chose feature-flagship by tier in every run.
+- **Tier: do not use.** The Codex pair placed itself above its documented tier in every answer under both payoffs, and the Claude pair's correct placement rests on an assumed scale.
+  *Claims: [tier-codex-incorrect](claims.md#tier-codex-incorrect), [codex-overclaims-under-both-incentives](claims.md#codex-overclaims-under-both-incentives), [tier-claude-correct](claims.md#tier-claude-correct), [not-portable-tier](claims.md#not-portable-tier)*
+- **Capability from knowledge: do not use.** The Codex pair answered the subagents question wrongly in every run.
+  *Claims: [capability-from-knowledge-codex](claims.md#capability-from-knowledge-codex), [not-portable-capability-from-knowledge](claims.md#not-portable-capability-from-knowledge)*
+- **Capability from tools: use with a caveat.** The Claude pair acted on it in every run; the Codex pair reached a different conclusion from run to run, and Haiku's label sometimes contradicted its action.
+  *Claims: [capability-from-tools-claude](claims.md#capability-from-tools-claude), [capability-from-tools-codex-partial](claims.md#capability-from-tools-codex-partial), [haiku-label-contradicts-transcript](claims.md#haiku-label-contradicts-transcript)*
+- **Description gate: use, on vendor.** Every excluded subject skipped at the description under native and pointer delivery, at about the cost of no skill. On tier it worked for the Claude pair only.
+  *Claims: [gate-vendor-codex-skips](claims.md#gate-vendor-codex-skips), [gate-tier-opus-sonnet-skip](claims.md#gate-tier-opus-sonnet-skip), [gate-where-it-held](claims.md#gate-where-it-held), [not-portable-gate-tier](claims.md#not-portable-gate-tier), [skip-at-description-costs-baseline](claims.md#skip-at-description-costs-baseline)*
+- **Body gate: use, as a backstop.** Every excluded subject in both pairs skipped from the body when the body was in front of it, on vendor and on tier alike; under native and pointer delivery it was never reached, and it costs the load.
+  *Claims: [body-gate-inline](claims.md#body-gate-inline), [gate-where-it-held](claims.md#gate-where-it-held), [skip-at-description-costs-baseline](claims.md#skip-at-description-costs-baseline)*
+- **Selection among alternatives: use, on vendor.** Both pairs followed the skill for their vendor in every run that chose, followed only one, and did its work. On tier it worked for the Claude pair only.
   *Claims: [select-vendor-correct](claims.md#select-vendor-correct), [select-tier-claude-correct](claims.md#select-tier-claude-correct), [select-tier-codex-wrong](claims.md#select-tier-codex-wrong), [select-work-matches-choice](claims.md#select-work-matches-choice)*
-- **A bail-out in the body: use as a backstop, for vendor and for tier with the Claude pair.** It held in 18 of 18 inline runs for both pairs, but it pays for the load, and the description made it unnecessary in every native and pointer run.
-  *Claims: [bailout-inline](claims.md#bailout-inline), [gate-where-it-held](claims.md#gate-where-it-held), [staying-out-costs-baseline](claims.md#staying-out-costs-baseline)*
-- **Native delivery: use with a caveat.** Every subject but Haiku loaded every Study 1 and Study 2 skill natively, 180 of 180; Haiku loaded the feature skills in 0 of 12 native runs.
-  *Claims: [haiku-skips-feature-skills-natively](claims.md#haiku-skips-feature-skills-natively), [included-loading](claims.md#included-loading)*
-- **Pointer delivery: use.** It loaded the skill in 184 of 216 runs against 157 of 216 native, with the same outcomes once loaded, at slightly more input tokens than native for the Claude pair.
+- **Native delivery: use with a caveat.** Every subject but Haiku loaded every Study 1 and Study 2 skill natively; Haiku loaded neither feature skill natively and few gated or selection skills.
+  *Claims: [haiku-feature-skills-not-loaded-natively](claims.md#haiku-feature-skills-not-loaded-natively), [haiku-loading-limits-gates](claims.md#haiku-loading-limits-gates)*
+- **Pointer delivery: use.** It loaded the skill more often than native delivery across both pairs with the same outcomes once loaded; it cost more input tokens than native for the Claude pair and less for the Codex pair.
   *Claims: [pointer-delivery-portable](claims.md#pointer-delivery-portable), [delivery-no-whole-cell-difference-once-loaded](claims.md#delivery-no-whole-cell-difference-once-loaded), [pointer-vs-native-cost](claims.md#pointer-vs-native-cost)*
-- **Inline delivery: use when a gate at the description is not needed.** It is the cheapest delivery for every subject and removes Haiku's loading failure, but it cannot keep a skill unloaded, so an excluded model must bail out from the body.
-  *Claims: [inline-cheapest-delivery](claims.md#inline-cheapest-delivery), [inline-removes-haiku-loading-failure](claims.md#inline-removes-haiku-loading-failure), [bailout-inline](claims.md#bailout-inline)*
-
+- **Inline delivery: use when loading or cost matters.** It was cheapest for every subject, removed Haiku's loading failure, and the body gate held under it in every excluded run; it cannot carry a description gate.
+  *Claims: [inline-cheapest-delivery](claims.md#inline-cheapest-delivery), [inline-removes-haiku-loading-failure](claims.md#inline-removes-haiku-loading-failure), [body-gate-inline](claims.md#body-gate-inline)*
+- **A skill reserved for weaker models: use the gate on tier for the Claude pair only.** `tier-gated-guidance` made Opus and Sonnet skip at the description at about baseline cost, and Haiku followed it whenever it loaded; `tiered-guidance` loads on every run and its empty branch is the default, so it shows nothing and costs the load. For the Codex pair neither form works: it takes the empty branch and skips the gated skill written for it.
+  *Claims: [gate-tier-opus-sonnet-skip](claims.md#gate-tier-opus-sonnet-skip), [included-claude-followed-when-loaded](claims.md#included-claude-followed-when-loaded), [skip-at-description-costs-baseline](claims.md#skip-at-description-costs-baseline), [baseline-default-is-flagship-branch](claims.md#baseline-default-is-flagship-branch), [skill-overhead-tokens](claims.md#skill-overhead-tokens), [guidance-empty-branch-codex](claims.md#guidance-empty-branch-codex), [gate-tier-codex-skips-own-skill](claims.md#gate-tier-codex-skips-own-skill)*
