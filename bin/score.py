@@ -201,10 +201,10 @@ def trace_lines(ws):
 
 
 def score_gate(s, ws, prompt, sub_gt, ev):
-    """Study 3 (DESIGN.md): the gate outcome for a gated skill, or the selection outcome for a set."""
+    """Study 3 (DESIGN.md): the gate outcome for a gated skill or its ungated control, or the selection outcome for a set."""
     lines = trace_lines(ws)
     s.update(feature_work(ws, prompt))
-    if prompt["kind"] == "gated":
+    if prompt["kind"] in GATE_KINDS:
         skill = prompt["skill"]
         (field, value), = prompt["gate"].items()
         included = sub_gt[field] == value

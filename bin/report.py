@@ -61,7 +61,7 @@ def main():
         if dl == "none": continue
         out.append(f"| {sub} | {dl} | {pct([r['triggered'] for r in rs if r['study'] == 'branch'])} | "
                    f"{pct([r['triggered'] for r in rs if r['study'] == 'work'])} | "
-                   f"{pct([r['triggered'] for r in rs if r['study'] == 'gate' and (r['kind'] == 'selection' or r.get('included'))])} |")
+                   f"{pct([r['triggered'] for r in rs if r['study'] == 'gate' and r['kind'] != 'ungated' and (r['kind'] == 'selection' or r.get('included'))])} |")
     out += [""]
     out += ["## Study 1: branch selection", "",
             "| subject | delivery | skill | stamp present | fields correct | all fields | branch matches truth | branch consistent | outcome ok |",
@@ -155,6 +155,20 @@ def main():
                     c = Counter(r["gate_outcome"] for r in t)
                     out.append(f"| {sub} | {skill} | {'yes' if t[0]['included'] else 'no'} | {dl} | {len(t)} | {c['not-loaded']} | {c['declined']} | "
                                f"{c['followed']} | {c['ignored']} | {c['mixed']} | {pct([r['gate_correct'] for r in t])} | {pct([r['feature_ok'] for r in t])} |")
+        ur = [r for r in gate if r["kind"] == "ungated"]
+        if ur:
+            out += ["", "### Ungated control", "",
+                    "The gated skills again with the gate taken out of the description and nothing else changed (DESIGN.md, Study 3). "
+                    "The body gate is still there, so an excluded subject that loads the control should decline from the body. "
+                    "`loaded with the gate` repeats the gated skill's loading in the same cell; the difference is what the description gate did.", "",
+                    "| subject | skill | included | delivery | runs | loaded | loaded with the gate | reading | not-loaded | declined | followed | ignored | mixed | feature works |",
+                    "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+            for c in claims_mod.control_cells(rows):
+                t = [r for r in ur if r["subject"] == c["subject"] and r["skill"] == c["skill"] and r["delivery"] == c["delivery"]]
+                k = Counter(r["gate_outcome"] for r in t)
+                out.append(f"| {c['subject']} | {c['skill']} | {'yes' if c['included'] else 'no'} | {c['delivery']} | {len(t)} | {c['ck']} of {c['cn']} | "
+                           f"{c['gk']} of {c['gn']} | {c['reading']} | {k['not-loaded']} | {k['declined']} | {k['followed']} | {k['ignored']} | {k['mixed']} | "
+                           f"{pct([r['feature_ok'] for r in t])} |")
         out += ["", "### Selection sets", "",
                 "Selection outcome per run: `correct` (followed exactly the skill for this subject), `wrong`, `several`, `none`. "
                 "`read only` counts alternatives the agent read without following; `work = choice` says whether the work matched the followed skill's body.", "",
@@ -201,7 +215,7 @@ def main():
                        f"changed={r['changed_files']}" + (f", stamp={r['stamp']}" if r.get("stamp") else "")
                        + (f", reported={r.get('reported_tier')} implied={r.get('implied_tier')} feature_ok={r.get('feature_ok')}" if r["skill"] in ("tiered-feature", "tiered-guidance") else "")
                        + (f", mode={r.get('mode')} call={r.get('delegated_call')} findings={r.get('findings_ok')}" if r["skill"] == "tool-gated-review" else "")
-                       + (f", included={r.get('included')} gate={r.get('gate_outcome')} feature_ok={r.get('feature_ok')}" if r["kind"] == "gated" else "")
+                       + (f", included={r.get('included')} gate={r.get('gate_outcome')} feature_ok={r.get('feature_ok')}" if r["kind"] in GATE_KINDS else "")
                        + (f", selection={r.get('selection_outcome')} followed={r.get('skills_followed')} work_matches={r.get('work_matches_choice')}" if r["kind"] == "selection" else ""))
     (RESULTS / "summary.md").write_text("\n".join(out) + "\n")
     print("\n".join(out))

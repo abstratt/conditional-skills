@@ -12,6 +12,9 @@ SUBJECTS = {
     "codex-default": {"harness": "codex",       "model": "gpt-5.6-luna"},
 }
 DELIVERIES = ["native", "pointer", "inline"]
+# Study 3: a gated skill, and its control, the same skill with the gate taken out of the description
+GATE_KINDS = ("gated", "ungated")
+NO_INLINE_KINDS = ("selection", "ungated")  # cells that exist only where a description is shown before loading
 
 
 def load_prompts(study=None):
@@ -40,6 +43,18 @@ def skill_frontmatter(name):
         k, _, v = line.partition(":")
         fm[k.strip()] = v.strip()
     return fm, text
+
+
+def skill_description(name, override=None):
+    """The description the model is shown: the skill's own, or the one a control prompt substitutes."""
+    return override or skill_frontmatter(name)[0]["description"]
+
+
+def with_description(text, description):
+    """SKILL.md text with its frontmatter description replaced and every other byte kept."""
+    out, n = re.subn(r"(?m)^description:.*$", lambda _: f"description: {description}", text, count=1)
+    assert n == 1, "SKILL.md has no description line"
+    return out
 
 
 def ground_truth():

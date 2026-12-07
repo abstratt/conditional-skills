@@ -25,7 +25,7 @@ Hand-maintained (edit these; they are the inputs):
 | path | what it is |
 |---|---|
 | `DESIGN.md` | the design, and every judgement the report may make |
-| `skills/<name>/SKILL.md` | the skills under test, unchanged across harnesses: six for Studies 1 and 2, two gated skills and five selection alternatives for Study 3 |
+| `skills/<name>/SKILL.md` | the skills under test, unchanged across harnesses: six for Studies 1 and 2, two gated skills and five selection alternatives for Study 3 (the gated skills' ungated controls are not files: `run.py` substitutes a description at install time) |
 | `prompts/branch.jsonl`, `prompts/work.jsonl`, `prompts/gate.jsonl` | the prompts, one per line, with the skill (or skill set) each pairs with |
 | `ground_truth.json` | the values stamps and branches are scored against, with each value's source |
 | `seed/`, `seed-2/` | the workspaces each run starts from |
@@ -135,14 +135,14 @@ Subsets:
 ```
 python3 bin/run.py --study branch                      # Study 1: vendor-stamp, harness-stamp, tier-stamp
 python3 bin/run.py --study work                        # Study 2: tiered-feature, tiered-guidance, tool-gated-review, baselines
-python3 bin/run.py --study gate                        # Study 3: gated skills (GV, GT) and selection sets (SV, ST); no inline cells for sets
+python3 bin/run.py --study gate                        # Study 3: gated skills (GV, GT), their ungated controls (UV, UT) and selection sets (SV, ST); no inline cells for controls and sets
 python3 bin/run.py --delivery inline                   # the inline-instructions control only
 python3 bin/run.py --prompts G1 G2 G3                  # one skill (prompt ids are in prompts/*.jsonl)
 python3 bin/run.py --prompts B1 B2 B3 BR1 BR2 BR3      # the no-skill baselines
 python3 bin/run.py --subjects claude-haiku --reps 1    # one subject, one rep
 ```
 
-The full matrix is 648 runs (see `DESIGN.md`, Scale). Claude runs cost about USD 0.03 to 0.25 each
+The full matrix is 744 runs (see `DESIGN.md`, Scale). Claude runs cost about USD 0.03 to 0.25 each
 depending on the model, Codex reports no cost, and judging costs about USD 0.10 to 0.22 per run.
 Codex runs are the slowest at one to two minutes each; with the default parallelism of 3, budget
 an hour or more for the whole matrix.

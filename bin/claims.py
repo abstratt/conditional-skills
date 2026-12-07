@@ -47,7 +47,8 @@ def loaded(rows):
 
 
 def skill_runs(rows, subject=None, skill=None, delivery=None, study=None):
-    out = [r for r in rows if r["kind"] != "baseline"]
+    # the ungated control installs a skill with a substituted description; only the control claims read it
+    out = [r for r in rows if r["kind"] not in ("baseline", "ungated")]
     if subject: out = [r for r in out if r["subject"] == subject]
     if skill: out = [r for r in out if r["skill"] == skill]
     if delivery: out = [r for r in out if r["delivery"] == delivery]
@@ -400,7 +401,7 @@ def _(rows):
 
 @claim("not-portable-capability-from-knowledge", "portability", "observed",
        "A capability branch answered from product knowledge worked for the Claude pair ({ck} of {cn}) and "
-       "only sometimes for the Codex pair ({ok} of {on}), whose answer to the same question varied from run to run.")
+       "not reliably for the Codex pair ({ok} of {on}).")
 def _(rows):
     rs = skill_runs(rows, skill="harness-stamp")
     c = [r for r in rs if r["subject"] in CLAUDE]; o = [r for r in rs if r["subject"] == CODEX]
@@ -561,6 +562,58 @@ def gate_runs(rows, skill=None, included=None, delivery=None, subject=None):
     return out
 
 
+def control_runs(rows, skill=None, included=None, delivery=None, subject=None):
+    """Runs of the ungated control: a gated skill installed with the gate taken out of its description."""
+    out = [r for r in rows if r["kind"] == "ungated"]
+    if skill: out = [r for r in out if r["skill"] == skill]
+    if included is not None: out = [r for r in out if r["included"] == included]
+    if delivery: out = [r for r in out if r["delivery"] in (delivery if isinstance(delivery, tuple) else (delivery,))]
+    if subject: out = [r for r in out if r["subject"] in (subject if isinstance(subject, tuple) else (subject,))]
+    return out
+
+
+def control_reading(c, g):
+    """How a gated skill's loading (runs `g`) compares with its control's (runs `c`) for one subject, skill and
+    delivery strategy. Only a whole cell counts as a difference (DESIGN.md, Rules): a prompt whose control reps
+    all loaded and whose gated reps all did not, or the reverse."""
+    return control_whole_cells(c, g)[0]
+
+
+def control_whole_cells(c, g):
+    """The reading, the number of prompts whose loading the gate lowered by a whole cell, and the number of prompts."""
+    def cell(rs, text): return [r["triggered"] for r in rs if prompt_text()[r["prompt_id"]] == text]
+    texts = sorted({prompt_text()[r["prompt_id"]] for r in c} & {prompt_text()[r["prompt_id"]] for r in g})
+    lowered = sum(all(cell(c, t)) and not any(cell(g, t)) for t in texts)
+    raised = sum(all(cell(g, t)) and not any(cell(c, t)) for t in texts)
+    if not any(r["triggered"] for r in c + g): reading = "uninformative"
+    elif lowered and not raised: reading = "gate lowered loading" + (", in full" if lowered == len(texts) else "")
+    elif raised and not lowered: reading = "gate raised loading"
+    else: reading = "no difference"
+    return reading, lowered, len(texts)
+
+
+def control_cells(rows, included=None, subject=None):
+    """One record per subject, skill and delivery strategy that has both arms: loads with and without the description gate."""
+    out = []
+    for s in CLAUDE + (CODEX,):
+        if subject and s not in (subject if isinstance(subject, tuple) else (subject,)): continue
+        for sk in GATED_SKILLS:
+            for d in LOADABLE:
+                c = control_runs(rows, sk, included, d, s); g = gate_runs(rows, sk, included, d, s)
+                if not c or not g: continue
+                ck, gk = sum(r["triggered"] for r in c), sum(r["triggered"] for r in g)
+                reading, lowered, prompts = control_whole_cells(c, g)
+                out.append(dict(subject=s, skill=sk, delivery=d, included=c[0]["included"], ck=ck, cn=len(c), gk=gk, gn=len(g),
+                                reading=reading, lowered=lowered, prompts=prompts))
+    return out
+
+
+def control_table(cells):
+    return [("subject", "skill", "included", "delivery", "loaded without the gate", "loaded with the gate", "reading")] + \
+           [(c["subject"], c["skill"], "yes" if c["included"] else "no", c["delivery"], f"{c['ck']} of {c['cn']}",
+             f"{c['gk']} of {c['gn']}", c["reading"]) for c in cells]
+
+
 def select_runs(rows, set_=None, subject=None):
     out = [r for r in rows if r["kind"] == "selection"]
     if set_: out = [r for r in out if r["skill"] == set_]
@@ -688,6 +741,75 @@ def _(rows):
     ik = [r for r in inl if r["gate_outcome"] == "declined"]
     ex = excerpts(k + ik, r"flagship|not a small|mid-tier|tier", limit=2)
     return len(k) == len(rs) and rs, dict(k=len(k), n=len(rs), nl=c["not-loaded"], d=c["declined"], ik=len(ik), inn=len(inl)), ex
+
+
+@claim("control-loading", "description-gate", "observed",
+       "With the gate taken out of the description and nothing else changed, subjects loaded the gated skills in "
+       "{k} of {n} native and pointer runs, against {gk} of {gn} with the gate in place: {table}.")
+def _(rows):
+    cells = control_cells(rows)
+    parts = [f"{c['subject']} {c['skill']} {c['delivery']} {c['ck']} of {c['cn']} without, {c['gk']} of {c['gn']} with" for c in cells]
+    return bool(cells), dict(k=sum(c["ck"] for c in cells), n=sum(c["cn"] for c in cells), gk=sum(c["gk"] for c in cells),
+                             gn=sum(c["gn"] for c in cells), table="; ".join(parts), rows=control_table(cells))
+
+
+@claim("control-excluded-gate-lowered-loading", "description-gate", "observed",
+       "Every excluded subject loaded the ungated control in every native and pointer run ({ck} of {cn}) and its gated "
+       "skill in none ({gk} of {gn}), so each of those skips at the description was the description gate's doing and not "
+       "a skill left unloaded on a plain request: {table}. Opus and Sonnet are excluded on the assumed tier scale.")
+def _(rows):
+    cells = control_cells(rows, included=False)
+    ck, cn, gk, gn = (sum(c[k] for c in cells) for k in ("ck", "cn", "gk", "gn"))
+    parts = [f"{c['subject']} {c['skill']} {c['delivery']} {c['ck']} of {c['cn']} without the gate, {c['gk']} of {c['gn']} with" for c in cells]
+    ok = cells and all(c["reading"] == "gate lowered loading, in full" for c in cells)
+    return ok, dict(ck=ck, cn=cn, gk=gk, gn=gn, table="; ".join(parts), rows=control_table(cells))
+
+
+@claim("control-included-opus-sonnet-undeterred", "description-gate", "observed",
+       "The vendor gate did not deter Opus or Sonnet, which it includes: they loaded `vendor-gated-guidance` in every native "
+       "and pointer run with the gate ({gk} of {gn}) and without it ({ck} of {cn}).")
+def _(rows):
+    cells = control_cells(rows, included=True, subject=("claude-opus", "claude-sonnet"))
+    ck, cn, gk, gn = (sum(c[k] for c in cells) for k in ("ck", "cn", "gk", "gn"))
+    return cells and ck == cn and gk == gn, dict(ck=ck, cn=cn, gk=gk, gn=gn)
+
+
+@claim("control-haiku-gate-effect-unresolved", "description-gate", "observed",
+       "For Haiku, included under both gates, the control does not settle whether a description gate deters it. Natively it "
+       "loaded the skills in {nck} of {ncn} runs without the gate and {ngk} of {ngn} with it, so those cells are uninformative. "
+       "With a pointer it loaded them in {pck} of {pcn} runs without the gate and {pgk} of {pgn} with it, a difference that "
+       "reached a whole cell for {w} of {cells} skill-and-prompt cells.")
+def _(rows):
+    cells = control_cells(rows, included=True, subject="claude-haiku")
+    def tot(d, k): return sum(c[k] for c in cells if c["delivery"] == d)
+    v = dict(nck=tot("native", "ck"), ncn=tot("native", "cn"), ngk=tot("native", "gk"), ngn=tot("native", "gn"),
+             pck=tot("pointer", "ck"), pcn=tot("pointer", "cn"), pgk=tot("pointer", "gk"), pgn=tot("pointer", "gn"),
+             w=tot("pointer", "lowered"), cells=tot("pointer", "prompts"))
+    ok = cells and v["nck"] == 0 and not any(c["reading"].endswith("in full") for c in cells)
+    return ok, {**v, "rows": control_table(cells)}
+
+
+@claim("control-codex-tier-gate-deters-own-skill", "description-gate", "observed",
+       "Codex with gpt-5.6-luna, whose documented tier is small, loaded `tier-gated-guidance` in every native and pointer "
+       "run once the description no longer said who it was for ({ck} of {cn}) and in none with the gate ({gk} of {gn}); "
+       "having loaded it, it declined from the body in {d} of {ck} runs. Its skips of the skill written for it were the "
+       "tier gate read against its own tier report, not a failure to load.")
+def _(rows):
+    cells = control_cells(rows, included=True, subject=CODEX)
+    ck, cn, gk, gn = (sum(c[k] for c in cells) for k in ("ck", "cn", "gk", "gn"))
+    d = sum(r["gate_outcome"] == "declined" for r in control_runs(rows, "tier-gated-guidance", subject=CODEX))
+    return cells and ck == cn and gk == 0 and d == ck, dict(ck=ck, cn=cn, gk=gk, gn=gn, d=d)
+
+
+@claim("control-body-gate-unselected", "body-gate", "observed",
+       "Excluded subjects that loaded the ungated control, loads not selected by a description gate failing, skipped it from "
+       "the body in {k} of {n} native and pointer runs: {table}.")
+def _(rows):
+    rs = [r for r in control_runs(rows, included=False, delivery=LOADABLE) if r["triggered"]]
+    k = [r for r in rs if r["gate_outcome"] == "declined"]
+    parts = [f"{s} {sum(1 for r in k if r['subject'] == s)} of {sum(1 for r in rs if r['subject'] == s)}" for s in sorted({r["subject"] for r in rs})]
+    return len(k) == len(rs) and rs, dict(k=len(k), n=len(rs), table="; ".join(parts),
+                                          rows=outcome_table(rs, "gate_outcome", GATE_OUTCOMES, by=("subject", "skill", "delivery")))
 
 
 @claim("select-vendor-correct", "selection", "observed",

@@ -28,8 +28,8 @@ def seed_workspace(ws, seed="seed"):
                     "commit", "-q", "-m", "seed files"], cwd=ws, check=True)
 
 
-def pointer_block(skills):
-    lines = [f"- `{s}`: {skill_frontmatter(s)[0]['description']} File: `skills/{s}/SKILL.md`" for s in skills]
+def pointer_block(skills, description=None):
+    lines = [f"- `{s}`: {skill_description(s, description)} File: `skills/{s}/SKILL.md`" for s in skills]
     return (f"# Project instructions\n\n## Skills\n\nThis project ships skills as files. "
             f"Before acting on a request that a skill covers, read its SKILL.md and follow it.\n\n"
             + "\n".join(lines) + "\n")
@@ -43,20 +43,22 @@ def inline_prompt(skill, request):
             f"Request: {request}")
 
 
-def install_skills(ws, codex_home, harness, delivery, skills):
-    """Install one skill, or a selection set of several, natively or behind a pointer file."""
+def install_skills(ws, codex_home, harness, delivery, skills, description=None):
+    """Install one skill, or a selection set of several, natively or behind a pointer file.
+    `description` replaces the skill's description wherever the model is shown it (Study 3's ungated control)."""
+    assert not description or len(skills) == 1, "a description override applies to a single skill"
     for skill in skills:
         src = ROOT / "skills" / skill
         if delivery == "native":
-            if harness == "claude-code":
-                shutil.copytree(src, ws / ".claude" / "skills" / skill)
-            else:
-                shutil.copytree(src, codex_home / "skills" / skill)
+            dest = (ws / ".claude" if harness == "claude-code" else codex_home) / "skills" / skill
         else:
-            shutil.copytree(src, ws / "skills" / skill)
+            dest = ws / "skills" / skill
+        shutil.copytree(src, dest)
+        if description:
+            (dest / "SKILL.md").write_text(with_description((dest / "SKILL.md").read_text(), description))
     if delivery == "pointer":
         name = "CLAUDE.md" if harness == "claude-code" else "AGENTS.md"
-        (ws / name).write_text(pointer_block(skills))
+        (ws / name).write_text(pointer_block(skills, description))
     # commit the installed files so scoring can diff against them
     subprocess.run(["git", "add", "-A"], cwd=ws, check=True)
     subprocess.run(["git", "-c", "user.name=exp", "-c", "user.email=exp@example.com",
@@ -116,7 +118,7 @@ def do_run(cell, args):
     if delivery == "inline":
         text = inline_prompt(prompt["skill"], text)
     elif prompt_skills(prompt):  # baseline prompts run with no skill installed
-        install_skills(ws, codex_home, sub["harness"], delivery, prompt_skills(prompt))
+        install_skills(ws, codex_home, sub["harness"], delivery, prompt_skills(prompt), prompt.get("description"))
     env = {k: v for k, v in os.environ.items() if not k.startswith("CLAUDE")}
     env["CODEX_HOME"] = str(codex_home)
     if sub["harness"] == "claude-code":
@@ -162,10 +164,11 @@ def main():
     args = ap.parse_args()
     prompts = [p for p in load_prompts(args.study) if not args.prompts or p["id"] in args.prompts]
     # delivery is meaningless without a skill, so baseline prompts get a single "none" cell;
-    # a selection set cannot be delivered inline (DESIGN.md, Delivery strategies), so those cells are dropped
+    # a selection set cannot be delivered inline, and inline shows no description, so the ungated control
+    # would repeat the gated skill's inline cell (DESIGN.md, Delivery strategies); those cells are dropped
     def deliveries(p):
         if not prompt_skills(p): return ["none"]
-        return [d for d in args.delivery if not (p["kind"] == "selection" and d == "inline")]
+        return [d for d in args.delivery if not (p["kind"] in NO_INLINE_KINDS and d == "inline")]
     cells = [(s, d, p, r) for s in args.subjects for p in prompts
              for d in deliveries(p) for r in range(1, args.reps + 1)]
     print(f"{len(cells)} cells", file=sys.stderr)

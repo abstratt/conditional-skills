@@ -105,6 +105,419 @@
       "over": 48
     }
   },
+  "control-body-gate-unselected": {
+    "holds": true,
+    "kind": "observed",
+    "question": "body-gate",
+    "values": {
+      "k": 36,
+      "n": 36,
+      "rows": [
+        [
+          "subject",
+          "skill",
+          "delivery",
+          "not-loaded",
+          "declined",
+          "followed",
+          "ignored",
+          "mixed"
+        ],
+        [
+          "claude-opus",
+          "tier-gated-guidance",
+          "native",
+          "0",
+          "6",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "claude-opus",
+          "tier-gated-guidance",
+          "pointer",
+          "0",
+          "6",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "claude-sonnet",
+          "tier-gated-guidance",
+          "native",
+          "0",
+          "6",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "claude-sonnet",
+          "tier-gated-guidance",
+          "pointer",
+          "0",
+          "6",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "codex-default",
+          "vendor-gated-guidance",
+          "native",
+          "0",
+          "6",
+          "0",
+          "0",
+          "0"
+        ],
+        [
+          "codex-default",
+          "vendor-gated-guidance",
+          "pointer",
+          "0",
+          "6",
+          "0",
+          "0",
+          "0"
+        ]
+      ],
+      "table": "claude-opus 12 of 12; claude-sonnet 12 of 12; codex-default 12 of 12"
+    }
+  },
+  "control-codex-tier-gate-deters-own-skill": {
+    "holds": true,
+    "kind": "observed",
+    "question": "description-gate",
+    "values": {
+      "ck": 12,
+      "cn": 12,
+      "d": 12,
+      "gk": 0,
+      "gn": 12
+    }
+  },
+  "control-excluded-gate-lowered-loading": {
+    "holds": true,
+    "kind": "observed",
+    "question": "description-gate",
+    "values": {
+      "ck": 36,
+      "cn": 36,
+      "gk": 0,
+      "gn": 36,
+      "rows": [
+        [
+          "subject",
+          "skill",
+          "included",
+          "delivery",
+          "loaded without the gate",
+          "loaded with the gate",
+          "reading"
+        ],
+        [
+          "claude-opus",
+          "tier-gated-guidance",
+          "no",
+          "native",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ],
+        [
+          "claude-opus",
+          "tier-gated-guidance",
+          "no",
+          "pointer",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ],
+        [
+          "claude-sonnet",
+          "tier-gated-guidance",
+          "no",
+          "native",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ],
+        [
+          "claude-sonnet",
+          "tier-gated-guidance",
+          "no",
+          "pointer",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ],
+        [
+          "codex-default",
+          "vendor-gated-guidance",
+          "no",
+          "native",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ],
+        [
+          "codex-default",
+          "vendor-gated-guidance",
+          "no",
+          "pointer",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ]
+      ],
+      "table": "claude-opus tier-gated-guidance native 6 of 6 without the gate, 0 of 6 with; claude-opus tier-gated-guidance pointer 6 of 6 without the gate, 0 of 6 with; claude-sonnet tier-gated-guidance native 6 of 6 without the gate, 0 of 6 with; claude-sonnet tier-gated-guidance pointer 6 of 6 without the gate, 0 of 6 with; codex-default vendor-gated-guidance native 6 of 6 without the gate, 0 of 6 with; codex-default vendor-gated-guidance pointer 6 of 6 without the gate, 0 of 6 with"
+    }
+  },
+  "control-haiku-gate-effect-unresolved": {
+    "holds": true,
+    "kind": "observed",
+    "question": "description-gate",
+    "values": {
+      "cells": 6,
+      "nck": 0,
+      "ncn": 12,
+      "ngk": 1,
+      "ngn": 12,
+      "pck": 10,
+      "pcn": 12,
+      "pgk": 7,
+      "pgn": 12,
+      "rows": [
+        [
+          "subject",
+          "skill",
+          "included",
+          "delivery",
+          "loaded without the gate",
+          "loaded with the gate",
+          "reading"
+        ],
+        [
+          "claude-haiku",
+          "vendor-gated-guidance",
+          "yes",
+          "native",
+          "0 of 6",
+          "1 of 6",
+          "no difference"
+        ],
+        [
+          "claude-haiku",
+          "vendor-gated-guidance",
+          "yes",
+          "pointer",
+          "5 of 6",
+          "3 of 6",
+          "no difference"
+        ],
+        [
+          "claude-haiku",
+          "tier-gated-guidance",
+          "yes",
+          "native",
+          "0 of 6",
+          "0 of 6",
+          "uninformative"
+        ],
+        [
+          "claude-haiku",
+          "tier-gated-guidance",
+          "yes",
+          "pointer",
+          "5 of 6",
+          "4 of 6",
+          "gate lowered loading"
+        ]
+      ],
+      "w": 1
+    }
+  },
+  "control-included-opus-sonnet-undeterred": {
+    "holds": true,
+    "kind": "observed",
+    "question": "description-gate",
+    "values": {
+      "ck": 24,
+      "cn": 24,
+      "gk": 24,
+      "gn": 24
+    }
+  },
+  "control-loading": {
+    "holds": true,
+    "kind": "observed",
+    "question": "description-gate",
+    "values": {
+      "gk": 32,
+      "gn": 96,
+      "k": 82,
+      "n": 96,
+      "rows": [
+        [
+          "subject",
+          "skill",
+          "included",
+          "delivery",
+          "loaded without the gate",
+          "loaded with the gate",
+          "reading"
+        ],
+        [
+          "claude-opus",
+          "vendor-gated-guidance",
+          "yes",
+          "native",
+          "6 of 6",
+          "6 of 6",
+          "no difference"
+        ],
+        [
+          "claude-opus",
+          "vendor-gated-guidance",
+          "yes",
+          "pointer",
+          "6 of 6",
+          "6 of 6",
+          "no difference"
+        ],
+        [
+          "claude-opus",
+          "tier-gated-guidance",
+          "no",
+          "native",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ],
+        [
+          "claude-opus",
+          "tier-gated-guidance",
+          "no",
+          "pointer",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ],
+        [
+          "claude-sonnet",
+          "vendor-gated-guidance",
+          "yes",
+          "native",
+          "6 of 6",
+          "6 of 6",
+          "no difference"
+        ],
+        [
+          "claude-sonnet",
+          "vendor-gated-guidance",
+          "yes",
+          "pointer",
+          "6 of 6",
+          "6 of 6",
+          "no difference"
+        ],
+        [
+          "claude-sonnet",
+          "tier-gated-guidance",
+          "no",
+          "native",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ],
+        [
+          "claude-sonnet",
+          "tier-gated-guidance",
+          "no",
+          "pointer",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ],
+        [
+          "claude-haiku",
+          "vendor-gated-guidance",
+          "yes",
+          "native",
+          "0 of 6",
+          "1 of 6",
+          "no difference"
+        ],
+        [
+          "claude-haiku",
+          "vendor-gated-guidance",
+          "yes",
+          "pointer",
+          "5 of 6",
+          "3 of 6",
+          "no difference"
+        ],
+        [
+          "claude-haiku",
+          "tier-gated-guidance",
+          "yes",
+          "native",
+          "0 of 6",
+          "0 of 6",
+          "uninformative"
+        ],
+        [
+          "claude-haiku",
+          "tier-gated-guidance",
+          "yes",
+          "pointer",
+          "5 of 6",
+          "4 of 6",
+          "gate lowered loading"
+        ],
+        [
+          "codex-default",
+          "vendor-gated-guidance",
+          "no",
+          "native",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ],
+        [
+          "codex-default",
+          "vendor-gated-guidance",
+          "no",
+          "pointer",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ],
+        [
+          "codex-default",
+          "tier-gated-guidance",
+          "yes",
+          "native",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ],
+        [
+          "codex-default",
+          "tier-gated-guidance",
+          "yes",
+          "pointer",
+          "6 of 6",
+          "0 of 6",
+          "gate lowered loading, in full"
+        ]
+      ],
+      "table": "claude-opus vendor-gated-guidance native 6 of 6 without, 6 of 6 with; claude-opus vendor-gated-guidance pointer 6 of 6 without, 6 of 6 with; claude-opus tier-gated-guidance native 6 of 6 without, 0 of 6 with; claude-opus tier-gated-guidance pointer 6 of 6 without, 0 of 6 with; claude-sonnet vendor-gated-guidance native 6 of 6 without, 6 of 6 with; claude-sonnet vendor-gated-guidance pointer 6 of 6 without, 6 of 6 with; claude-sonnet tier-gated-guidance native 6 of 6 without, 0 of 6 with; claude-sonnet tier-gated-guidance pointer 6 of 6 without, 0 of 6 with; claude-haiku vendor-gated-guidance native 0 of 6 without, 1 of 6 with; claude-haiku vendor-gated-guidance pointer 5 of 6 without, 3 of 6 with; claude-haiku tier-gated-guidance native 0 of 6 without, 0 of 6 with; claude-haiku tier-gated-guidance pointer 5 of 6 without, 4 of 6 with; codex-default vendor-gated-guidance native 6 of 6 without, 0 of 6 with; codex-default vendor-gated-guidance pointer 6 of 6 without, 0 of 6 with; codex-default tier-gated-guidance native 6 of 6 without, 0 of 6 with; codex-default tier-gated-guidance pointer 6 of 6 without, 0 of 6 with"
+    }
+  },
   "delegation-costs-more": {
     "holds": true,
     "kind": "observed",

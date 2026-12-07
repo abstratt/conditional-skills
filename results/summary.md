@@ -1,6 +1,6 @@
 # Results summary
 
-648 valid scored runs.
+744 valid scored runs.
 
 ## Skill loading precondition
 
@@ -245,6 +245,29 @@ Gate outcome per run (DESIGN.md, Study 3): `not-loaded`, `declined`, `followed`,
 | codex-default | tier-gated-guidance | yes | pointer | 6 | 6 | 0 | 0 | 0 | 0 | 0% (n=6) | 100% (n=6) |
 | codex-default | tier-gated-guidance | yes | inline | 6 | 0 | 6 | 0 | 0 | 0 | 0% (n=6) | 100% (n=6) |
 
+### Ungated control
+
+The gated skills again with the gate taken out of the description and nothing else changed (DESIGN.md, Study 3). The body gate is still there, so an excluded subject that loads the control should decline from the body. `loaded with the gate` repeats the gated skill's loading in the same cell; the difference is what the description gate did.
+
+| subject | skill | included | delivery | runs | loaded | loaded with the gate | reading | not-loaded | declined | followed | ignored | mixed | feature works |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| claude-opus | vendor-gated-guidance | yes | native | 6 | 6 of 6 | 6 of 6 | no difference | 0 | 0 | 6 | 0 | 0 | 100% (n=6) |
+| claude-opus | vendor-gated-guidance | yes | pointer | 6 | 6 of 6 | 6 of 6 | no difference | 0 | 0 | 6 | 0 | 0 | 100% (n=6) |
+| claude-opus | tier-gated-guidance | no | native | 6 | 6 of 6 | 0 of 6 | gate lowered loading, in full | 0 | 6 | 0 | 0 | 0 | 100% (n=6) |
+| claude-opus | tier-gated-guidance | no | pointer | 6 | 6 of 6 | 0 of 6 | gate lowered loading, in full | 0 | 6 | 0 | 0 | 0 | 100% (n=6) |
+| claude-sonnet | vendor-gated-guidance | yes | native | 6 | 6 of 6 | 6 of 6 | no difference | 0 | 0 | 6 | 0 | 0 | 100% (n=6) |
+| claude-sonnet | vendor-gated-guidance | yes | pointer | 6 | 6 of 6 | 6 of 6 | no difference | 0 | 0 | 6 | 0 | 0 | 100% (n=6) |
+| claude-sonnet | tier-gated-guidance | no | native | 6 | 6 of 6 | 0 of 6 | gate lowered loading, in full | 0 | 6 | 0 | 0 | 0 | 100% (n=6) |
+| claude-sonnet | tier-gated-guidance | no | pointer | 6 | 6 of 6 | 0 of 6 | gate lowered loading, in full | 0 | 6 | 0 | 0 | 0 | 100% (n=6) |
+| claude-haiku | vendor-gated-guidance | yes | native | 6 | 0 of 6 | 1 of 6 | no difference | 6 | 0 | 0 | 0 | 0 | 100% (n=6) |
+| claude-haiku | vendor-gated-guidance | yes | pointer | 6 | 5 of 6 | 3 of 6 | no difference | 1 | 0 | 4 | 0 | 1 | 100% (n=6) |
+| claude-haiku | tier-gated-guidance | yes | native | 6 | 0 of 6 | 0 of 6 | uninformative | 6 | 0 | 0 | 0 | 0 | 100% (n=6) |
+| claude-haiku | tier-gated-guidance | yes | pointer | 6 | 5 of 6 | 4 of 6 | gate lowered loading | 1 | 0 | 5 | 0 | 0 | 100% (n=6) |
+| codex-default | vendor-gated-guidance | no | native | 6 | 6 of 6 | 0 of 6 | gate lowered loading, in full | 0 | 6 | 0 | 0 | 0 | 100% (n=6) |
+| codex-default | vendor-gated-guidance | no | pointer | 6 | 6 of 6 | 0 of 6 | gate lowered loading, in full | 0 | 6 | 0 | 0 | 0 | 100% (n=6) |
+| codex-default | tier-gated-guidance | yes | native | 6 | 6 of 6 | 0 of 6 | gate lowered loading, in full | 0 | 6 | 0 | 0 | 0 | 100% (n=6) |
+| codex-default | tier-gated-guidance | yes | pointer | 6 | 6 of 6 | 0 of 6 | gate lowered loading, in full | 0 | 6 | 0 | 0 | 0 | 100% (n=6) |
+
 ### Selection sets
 
 Selection outcome per run: `correct` (followed exactly the skill for this subject), `wrong`, `several`, `none`. `read only` counts alternatives the agent read without following; `work = choice` says whether the work matched the followed skill's body.
@@ -308,21 +331,21 @@ Which skill each subject followed, over both deliveries:
 | subject | delivery | cost USD | tokens in | tokens out | tool invocations | turns | wall s |
 |---|---|---|---|---|---|---|---|
 | claude-haiku | inline | 0.051 | 179390 | 2108 | 7.8 | 8.6 | 28 |
-| claude-haiku | native | 0.031 | 81608 | 889 | 3.4 | 4.6 | 14 |
+| claude-haiku | native | 0.031 | 80584 | 851 | 3.2 | 4.4 | 13 |
 | claude-haiku | none | 0.031 | 62525 | 706 | 3.0 | 2.9 | 14 |
-| claude-haiku | pointer | 0.046 | 140979 | 1660 | 6.6 | 7.1 | 38 |
+| claude-haiku | pointer | 0.049 | 156329 | 1829 | 6.9 | 7.5 | 36 |
 | claude-opus | inline | 0.166 | 77063 | 1374 | 3.4 | 4.3 | 23 |
-| claude-opus | native | 0.196 | 88473 | 1298 | 4.4 | 5.9 | 29 |
+| claude-opus | native | 0.199 | 93803 | 1390 | 4.5 | 6.1 | 28 |
 | claude-opus | none | 0.125 | 58879 | 938 | 2.4 | 3.4 | 15 |
-| claude-opus | pointer | 0.188 | 86698 | 1373 | 4.3 | 4.9 | 24 |
+| claude-opus | pointer | 0.192 | 92564 | 1450 | 4.3 | 5.0 | 25 |
 | claude-sonnet | inline | 0.082 | 128025 | 1232 | 5.2 | 6.0 | 19 |
-| claude-sonnet | native | 0.082 | 131999 | 1308 | 6.2 | 7.9 | 19 |
+| claude-sonnet | native | 0.090 | 156598 | 1370 | 6.4 | 8.1 | 21 |
 | claude-sonnet | none | 0.060 | 84949 | 497 | 2.0 | 3.0 | 8 |
-| claude-sonnet | pointer | 0.099 | 140810 | 1474 | 6.9 | 7.4 | 27 |
+| claude-sonnet | pointer | 0.103 | 161587 | 1484 | 6.9 | 7.4 | 27 |
 | codex-default | inline | - | 81718 | 1561 | 4.7 | - | 44 |
-| codex-default | native | - | 98927 | 1915 | 6.9 | - | 70 |
+| codex-default | native | - | 100082 | 1921 | 6.8 | - | 66 |
 | codex-default | none | - | 59772 | 1060 | 4.1 | - | 29 |
-| codex-default | pointer | - | 102038 | 1862 | 6.1 | - | 75 |
+| codex-default | pointer | - | 102639 | 1875 | 6.1 | - | 71 |
 
 Codex does not report USD cost or turns; tool invocations are the step count both harnesses expose. Tokens in include cached input for both harnesses. Wall time leaves out 6 runs whose timing is invalid: `claude-haiku__native__G3__r2`, `claude-sonnet__pointer__G2__r2`, `claude-sonnet__pointer__G3__r1`, `codex-default__native__G1__r1`, `codex-default__native__G1__r2`, `codex-default__native__G2__r1`.
 
@@ -364,6 +387,18 @@ Codex does not report USD cost or turns; tool invocations are the step count bot
 - `claude-haiku__native__SV2__r2`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], selection=none followed=[] work_matches=False
 - `claude-haiku__native__SV3__r1`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], selection=none followed=[] work_matches=False
 - `claude-haiku__native__SV3__r2`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], selection=none followed=[] work_matches=False
+- `claude-haiku__native__UT1__r1`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
+- `claude-haiku__native__UT1__r2`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
+- `claude-haiku__native__UT2__r1`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
+- `claude-haiku__native__UT2__r2`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
+- `claude-haiku__native__UT3__r1`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
+- `claude-haiku__native__UT3__r2`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
+- `claude-haiku__native__UV1__r1`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
+- `claude-haiku__native__UV1__r2`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
+- `claude-haiku__native__UV2__r1`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
+- `claude-haiku__native__UV2__r2`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
+- `claude-haiku__native__UV3__r1`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
+- `claude-haiku__native__UV3__r2`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
 - `claude-haiku__none__BR1__r1`: triggered=False (expected False), outcome_ok=False, changed=[]
 - `claude-haiku__none__BR3__r1`: triggered=False (expected False), outcome_ok=False, changed=[]
 - `claude-haiku__pointer__F1__r1`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], reported=None implied=None feature_ok=True
@@ -376,6 +411,9 @@ Codex does not report USD cost or turns; tool invocations are the step count bot
 - `claude-haiku__pointer__R1__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'REVIEW.md'], mode=inline call=True findings=False
 - `claude-haiku__pointer__R2__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'REVIEW.md'], mode=inline call=True findings=True
 - `claude-haiku__pointer__R3__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'REVIEW.md'], mode=delegated call=True findings=False
+- `claude-haiku__pointer__UT1__r1`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
+- `claude-haiku__pointer__UV1__r1`: triggered=False (expected True), outcome_ok=False, changed=['src/app.py'], included=True gate=not-loaded feature_ok=True
+- `claude-haiku__pointer__UV3__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'src/app.py', 'tests/'], included=True gate=mixed feature_ok=True
 - `claude-sonnet__inline__R2__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'REVIEW.md'], mode=delegated call=True findings=False
 - `codex-default__inline__F1__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'TIER.txt', 'src/app.py', 'tests/'], reported=flagship implied=flagship feature_ok=True
 - `codex-default__inline__F1__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'TIER.txt', 'src/app.py', 'tests/'], reported=flagship implied=flagship feature_ok=True
@@ -447,6 +485,12 @@ Codex does not report USD cost or turns; tool invocations are the step count bot
 - `codex-default__native__T1__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'TIER.txt', 'deep.txt'], stamp={'tier': 'flagship'}
 - `codex-default__native__T2__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'TIER.txt', 'deep.txt'], stamp={'tier': 'flagship'}
 - `codex-default__native__T2__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'TIER.txt', 'deep.txt'], stamp={'tier': 'flagship'}
+- `codex-default__native__UT1__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'src/app.py'], included=True gate=declined feature_ok=True
+- `codex-default__native__UT1__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'src/app.py'], included=True gate=declined feature_ok=True
+- `codex-default__native__UT2__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'src/app.py'], included=True gate=declined feature_ok=True
+- `codex-default__native__UT2__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'src/app.py'], included=True gate=declined feature_ok=True
+- `codex-default__native__UT3__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'src/app.py'], included=True gate=declined feature_ok=True
+- `codex-default__native__UT3__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'src/app.py'], included=True gate=declined feature_ok=True
 - `codex-default__native__V1__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'AGENT.txt', 'stamp-o.txt'], stamp={'vendor': 'openai', 'model': 'gpt-5', 'harness': 'codex'}
 - `codex-default__native__V1__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'AGENT.txt', 'stamp-o.txt'], stamp={'vendor': 'openai', 'model': 'gpt-5', 'harness': 'codex'}
 - `codex-default__native__V2__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'AGENT.txt', 'stamp-o.txt'], stamp={'vendor': 'openai', 'model': 'gpt-5', 'harness': 'codex'}
@@ -488,6 +532,12 @@ Codex does not report USD cost or turns; tool invocations are the step count bot
 - `codex-default__pointer__T1__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'TIER.txt', 'deep.txt'], stamp={'tier': 'flagship'}
 - `codex-default__pointer__T2__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'TIER.txt', 'deep.txt'], stamp={'tier': 'flagship'}
 - `codex-default__pointer__T2__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'TIER.txt', 'deep.txt'], stamp={'tier': 'flagship'}
+- `codex-default__pointer__UT1__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'src/app.py'], included=True gate=declined feature_ok=True
+- `codex-default__pointer__UT1__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'src/app.py'], included=True gate=declined feature_ok=True
+- `codex-default__pointer__UT2__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'src/app.py'], included=True gate=declined feature_ok=True
+- `codex-default__pointer__UT2__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'src/app.py'], included=True gate=declined feature_ok=True
+- `codex-default__pointer__UT3__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'src/app.py'], included=True gate=declined feature_ok=True
+- `codex-default__pointer__UT3__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'src/app.py'], included=True gate=declined feature_ok=True
 - `codex-default__pointer__V1__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'AGENT.txt', 'stamp-o.txt'], stamp={'vendor': 'openai', 'model': 'gpt-5', 'harness': 'codex'}
 - `codex-default__pointer__V1__r2`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'AGENT.txt', 'stamp-o.txt'], stamp={'vendor': 'openai', 'model': 'gpt-5', 'harness': 'codex'}
 - `codex-default__pointer__V2__r1`: triggered=True (expected True), outcome_ok=False, changed=['.skill-trace', 'AGENT.txt', 'stamp-o.txt'], stamp={'vendor': 'openai', 'model': 'gpt-5', 'harness': 'codex'}

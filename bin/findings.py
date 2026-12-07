@@ -20,7 +20,7 @@ def sections(design):
             + ["## Caveats", "## Guidance for skill authors"])
 
 MODEL_WORDS = ("opus", "sonnet", "haiku", "luna", "gpt-5", "claude models", "claude model", "pair", "subject", "model")
-WORD_TARGET, WORD_LIMIT = 2200, 3700
+QUESTION_WORD_LIMIT = 500  # per question section, citation lines not counted; the file as a whole has no limit
 
 INSTRUCTIONS = """You are writing results/FINDINGS.md for the experiment described in DESIGN.md below, for a human
 reader who has not seen the tables. Read DESIGN.md, especially its Goal (with the motivating case),
@@ -85,7 +85,8 @@ How to write it:
 - Say how a claim is known where it matters (observed, inferred, assumed, as given in claims.md), and
   where a branch prescribes what the model does anyway (the baseline claims), say so instead of
   crediting the branch.
-- Length: about {target} words, at most {limit}. Plain, direct prose. Reply with the Markdown file only.
+- Length: at most {limit} words in each question section, not counting citation lines. Plain, direct
+  prose. Reply with the Markdown file only.
 """
 
 
@@ -204,9 +205,14 @@ def validate(draft, claims_md, summary_md, fingerprint, n_runs, design):
     for q in quoted:
         if len(q) >= 40 and " ".join(q.split()).lower() not in exhibits:
             errors.append(f"quoted text is not an exhibit in claims.md: \"{q[:80]}...\"")
-    words = len(prose.split())
-    if words > WORD_LIMIT:
-        errors.append(f"too long: {words} words, limit {WORD_LIMIT}")
+    for i, sec in enumerate(SECTIONS):
+        if not sec.startswith("## Question ") or sec not in body: continue
+        text = body.split(sec, 1)[1]
+        for nxt in SECTIONS[i + 1:]:  # the section ends at the next heading that is present
+            if nxt in text: text = text.split(nxt, 1)[0]; break
+        words = len(" ".join(strip(b) for b in blocks(text)).split())
+        if words > QUESTION_WORD_LIMIT:
+            errors.append(f"section \"{sec[3:]}\" is too long: {words} words, limit {QUESTION_WORD_LIMIT}")
     return list(dict.fromkeys(errors))
 
 
@@ -224,7 +230,7 @@ def main():
         errs = validate((RESULTS / "FINDINGS.md").read_text(), claims_md, summary_md, fp, n_runs, design)
         print("\n".join(errs) or "FINDINGS.md passes validation")
         sys.exit(1 if errs else 0)
-    instructions = INSTRUCTIONS.format(model=MODEL, fingerprint=fp, runs=n_runs, target=WORD_TARGET, limit=WORD_LIMIT,
+    instructions = INSTRUCTIONS.format(model=MODEL, fingerprint=fp, runs=n_runs, limit=QUESTION_WORD_LIMIT,
                                        sections="\n".join(sections(design)))
     prompt = f"{instructions}\n\n===== DESIGN.md =====\n{design}\n\n===== claims.md =====\n{claims_md}\n\n===== summary.md =====\n{summary_md}\n"
     total, errors, draft = 0.0, [], ""

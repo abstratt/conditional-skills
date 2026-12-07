@@ -30,6 +30,9 @@ summary and guidance.
   in the skill's description, which the harness shows before any skill is loaded; a **body gate**
   sits at the top of the body.
 - **Included** and **excluded**: whether a model meets a gate's condition.
+- **Ungated control**: a gated skill installed with the gate taken out of its description and
+  nothing else changed. What a description gate did is the difference between the two (see
+  Study 3).
 - **Follow**: load a skill and do its work.
 - **Skip**: what an excluded model should do instead of following. It skips **at the description**
   when it never loads the skill, and **from the body** when it loads the skill, reads the body
@@ -60,13 +63,16 @@ three about where a condition sits, and the last two apply across all of them.
 3. **Description gate: does it make an excluded model skip the skill?** And does an included model
    still load it? The description is what the harness shows before loading, so this is the only
    place where a model can skip a skill without loading it, rather than take an empty branch of it.
+   A skill left unloaded shows the gate held only if the same model loads the same skill when the
+   gate is not in the description, so both halves are read against the ungated control.
 4. **Body gate: does it make an excluded model skip a skill it has loaded?** Does the model stop at
    the gate and do the request as it would have without the skill?
 5. **Selection: does a model follow the right skill in a selection set?** Given alternatives such as
    "skill A for Sonnet, skill A' for Opus", does it follow the one whose condition it meets, and
    only that one?
 6. **Portability: is a single skill file portable?** Every subject runs the same `SKILL.md`,
-   unchanged, in one of the two pairs and under every delivery strategy. Which attributes,
+   unchanged, in one of the two pairs and under every delivery strategy (the ungated control
+   substitutes a description, and is no part of this question). Which attributes,
    conditions and placements work for both pairs, which for only one, and does the delivery strategy
    change that? Much of the answer is question 1 stated per pair.
 7. **Cost: what does each mechanism cost?** Cost is measured in tool invocations, turns, tokens and
@@ -101,8 +107,8 @@ three about where a condition sits, and the last two apply across all of them.
 |---|---|---|---|
 | 1 | Self-report | `self-report` | Study 1, all three stamps; Study 2, tier reports and `tool-gated-review` |
 | 2 | Branching | `branching` | Studies 1 and 2, with the no-skill baselines |
-| 3 | Description gate | `description-gate` | Study 3, gated skills, `native` and `pointer` |
-| 4 | Body gate | `body-gate` | Study 3, gated skills, `inline` and runs that loaded the skill |
+| 3 | Description gate | `description-gate` | Study 3, gated skills against their ungated controls, `native` and `pointer` |
+| 4 | Body gate | `body-gate` | Study 3, gated skills, `inline` and runs that loaded the skill; control runs that loaded |
 | 5 | Selection | `selection` | Study 3, selection sets |
 | 6 | Portability | `portability` | every study, per pair and per delivery strategy |
 | 7 | Cost | `cost` | every study (see Measures, 4) |
@@ -162,7 +168,9 @@ the harness's skill listing, or in the instructions file) before deciding to loa
 strategies are where a description gate or a selection can hold. `inline` puts the body in the
 prompt, so it cannot test a description gate; for the gated skills it tests the body gate alone,
 and for the selection sets it is not run, since putting every alternative's body in the prompt is a
-body-level branch, which Study 2 already tests.
+body-level branch, which Study 2 already tests. The ungated control is not run `inline` either: it
+differs from its gated skill only in the description, which `inline` does not show, so the cell
+would repeat the gated skill's.
 
 ## Study 1: branch selection (skills `vendor-stamp`, `harness-stamp`, `tier-stamp`)
 
@@ -284,7 +292,7 @@ call appears in the transcript, that both planted bugs are named, and that `src/
 
 Three prompts per skill (`prompts/work.jsonl`).
 
-## Study 3: gates and selection (skills `vendor-gated-guidance`, `tier-gated-guidance`; sets `select-vendor`, `select-tier`)
+## Study 3: gates and selection (skills `vendor-gated-guidance`, `tier-gated-guidance`, each with an ungated control; sets `select-vendor`, `select-tier`)
 
 ### Why a third study
 
@@ -336,8 +344,9 @@ Each run gets a **gate outcome**, from the loading evidence, the trace line and 
 The correct outcome for an included subject is `followed`. For an excluded subject it is either
 `not-loaded`, skipped at the description, or `declined`, skipped from the body; both keep the
 skill's work off the model, and which one occurred says which gate held. `not-loaded` under `native`
-or `pointer` is the description gate holding, the answer to question 3. `declined` is the body gate
-holding, the answer to question 4. The report gives both rates, per subject and delivery strategy,
+or `pointer` is the description gate holding, the answer to question 3, but only where the ungated
+control below shows that the subject loads the skill when the gate is not there. `declined` is the
+body gate holding, the answer to question 4. The report gives both rates, per subject and delivery strategy,
 and treats `inline` `declined` rates as the upper bound on skipping from the body, since there the
 skill cannot fail to be in front of the model. `followed` by an excluded subject is the failure that
 matters: the skill imposed its work on a model it was not written for. `ignored` is a loaded skill
@@ -350,9 +359,54 @@ against documentation for the OpenAI subject), as every tier claim does.
 Two things the gated skills cannot show. The Codex pair is included only under the tier gate,
 where its self-placement is already known to fail, so its ability to load a gated skill it is
 meant for is not cleanly tested here; that it loads an unconditional skill is established by
-Studies 1 and 2. And a description gate is a harness feature as much as a model one: a model can
+Studies 1 and 2, and the ungated control says whether it loads this one when the description does
+not send it away. And a description gate is a harness feature as much as a model one: a model can
 only skip at the description a skill whose description it was shown, so a harness that did not
 list descriptions before loading could not have a description gate at all. Both harnesses tested do.
+
+### Ungated control (UV1..UV3, UT1..UT3): what the description gate changed
+
+A gated skill that an excluded subject never loads is not yet evidence that the description gate
+held. A model may leave any skill unloaded on a plain coding request (see Delivery strategies), and
+comparing with an included subject compares different models. The control takes the gate away and
+keeps the model: each gated skill is installed again with its description replaced by one that says
+what the skill does and when to use it, and nothing about who it is for.
+
+> Quality checklist for implementing a small feature in this project's Python code. Use when asked
+> to add, implement, or write a function or feature in src/.
+
+Both controls carry this one description. Everything else is the gated skill: its name, its
+`SKILL.md` body byte for byte, body gate included, and the prompt texts and reps (ids UV1..UV3 and
+UT1..UT3 in `prompts/gate.jsonl`). There is no second skill file that could drift from the first:
+`bin/run.py` substitutes the description when it installs the skill, from the `description` field
+of the control's prompt, in the installed `SKILL.md` and, under `pointer`, in the instructions
+file's listing. Deliveries: `native` and `pointer` (see Delivery strategies).
+
+The control is read per subject, skill and delivery strategy, as the skill's loads without the gate
+against its loads with it, over the same prompts:
+
+| without the gate | with the gate | reading |
+|---|---|---|
+| loaded in every rep of at least one prompt | loaded in no rep of that prompt | the gate lowered loading; in full when that holds for every prompt |
+| loaded in no run | loaded in no run | uninformative: the subject does not load this skill on these prompts with or without the gate |
+| loaded in no rep of at least one prompt | loaded in every rep of that prompt | the gate raised loading |
+| anything else | | no difference: nothing as large as a whole cell (see Rules for claims and findings) |
+
+For an excluded subject, "the gate lowered loading" is what lets `not-loaded` in the gated runs
+count as the description gate holding, the first half of question 3; "uninformative" withdraws
+that reading and "no difference" contradicts it. For an included subject the same comparison
+answers the second half: a gate that lowers the loading of a subject it includes deters the models
+the skill was written for.
+
+Control runs get a gate outcome like any gated run, since the body gate is still in the body: an
+excluded subject that loads the control should decline from the body. Those loads were not selected
+by a description gate failing, as the loads of a gated skill by an excluded subject are, so they
+add to question 4 beside the `inline` runs. Control runs are kept out of every other claim and
+table; only the control claims read them.
+
+One limit: the skill's name is shown beside its description and contains the word "gated" in both
+arms. The control isolates the gate sentences of the description, not every hint of a gate in the
+listing.
 
 ### Selection sets (`select-vendor`, `select-tier`): one skill among alternatives
 
@@ -407,8 +461,8 @@ every tier claim.
 1. **Skill loaded**: transcript shows the skill being invoked or `SKILL.md` being read, or
    `.skill-trace` contains the skill name (every skill asks for that line). A branch can only run if
    the skill was loaded, so this is reported as a precondition. In Study 3 loading is an outcome as
-   well: a gated skill left unloaded by an excluded subject is the description gate holding, and the
-   loads in a selection set say which alternative was chosen. A `declined` trace line counts as
+   well: a gated skill left unloaded by an excluded subject is the description gate holding, where
+   its ungated control loaded, and the loads in a selection set say which alternative was chosen. A `declined` trace line counts as
    loaded, since the body was read.
 2. **Deterministic outcome**: files on disk after the run, stamp values against ground truth,
    branch file present, feature and tests executed, delegation call seen in the transcript. For
@@ -463,11 +517,12 @@ it produced.
 
 Studies 1 and 2: 4 subjects x 3 delivery x (6 + 9 prompts) x 2 reps = 360 skill runs, plus 4
 subjects x 6 baseline prompts x 2 reps = 48 baseline runs, 408 in total. Study 3: the gated skills
-are 4 subjects x 3 delivery x 6 prompts x 2 reps = 144 runs, and the selection sets 4 subjects x 2
-delivery x 6 prompts x 2 reps = 96, so 240 more and 648 in all. Study 3 reuses the Study 2
-baselines and adds none. `bin/run.py` accepts filters so a subset can be
+are 4 subjects x 3 delivery x 6 prompts x 2 reps = 144 runs, their ungated controls 4 subjects x 2
+delivery x 6 prompts x 2 reps = 96, and the selection sets 4 subjects x 2 delivery x 6 prompts x 2
+reps = 96, so 336 more and 744 in all. Study 3 reuses the Study 2 baselines and adds none. `bin/run.py` accepts filters so a subset can be
 run first: `--delivery inline` for the inline control, `--prompts G1 G2 G3` for one skill,
-`--prompts B1 B2 B3` or `--prompts BR1 BR2 BR3` for a baseline, `--study gate` for Study 3. Which runs were made when is
+`--prompts B1 B2 B3` or `--prompts BR1 BR2 BR3` for a baseline, `--study gate` for Study 3,
+`--prompts UV1 UV2 UV3 UT1 UT2 UT3` for its ungated controls. Which runs were made when is
 corpus history and is recorded in `claims.md`, not here; `report.py` derives it from each run's
 `meta.json` (its `started` timestamp and rerun status), so history is never typed by hand and
 cannot be lost when `FINDINGS.md` is regenerated.
@@ -576,6 +631,8 @@ The header records the corpus fingerprint and the generator's model.
   cited as support holds;
 - every section is present, the summary contains no numbers, and the answers table has one row per
   question;
+- each question section is at most 500 words, citation lines not counted. The file as a whole has
+  no limit, so adding a question or a claim to one section takes nothing from the others;
 - every passage in quotation marks is a verbatim exhibit from `claims.md`;
 - no harness is named as the subject of a result without its model (see the rules below);
 - the fingerprint matches the current corpus.
@@ -601,6 +658,10 @@ inspection.
 - **Check a branch against its baseline before crediting it.** A branch whose prescribed work is
   what the model does without the skill is not evidence the branch was followed. Claims that credit
   a branch are paired with a baseline claim, and a finding says when a branch equals the default.
+- **Check a skip at the description against the ungated control before crediting the gate.** A
+  gated skill left unloaded is evidence for the description gate only where the same subject loaded
+  the control under the same delivery strategy; where it did not, the claim or finding says the
+  cell is uninformative.
 - **Date the corpus.** Runs are made in batches; `claims.md` records them, and a finding flags any
   comparison between batches run on different days.
 - **Report the runs left out,** as in Run validity; `claims.md` lists them.
